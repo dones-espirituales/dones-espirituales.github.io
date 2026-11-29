@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Dones Espirituales</title>
+    <meta name="description" content="Descubre tus dones espirituales activos y qué dones anhelar (1 Corintios 12:31).">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 50: '#f0f4f8', 100: '#d9e2ec', 700: '#1e3a8a', 800: '#172554', 900: '#0f172a' },
+                        gold: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .q-missing { border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+        .print-only { display: none; }
+        @media print {
+            body { background-color: #ffffff !important; color: #0f172a !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+            #all-gifts-panel { display: block !important; }
+            .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl { box-shadow: none !important; }
+            .border { border-color: #cbd5e1 !important; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Notificación flotante -->
+    <div id="toast" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-3">
+        <span id="toast-icon" class="text-lg"></span>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Barra de progreso -->
+    <header id="app-header" class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 hidden">
+        <div class="max-w-3xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-navy-900 mb-2">
+                <span id="header-stage-label" class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gold-500"></span>
+                    <span id="header-stage-text">Etapa 1: Dones Activos</span>
+                </span>
+                <span id="header-progress-text" class="text-slate-500">Bloque 1 de 6</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div id="header-progress-bar" class="bg-gradient-to-r from-navy-800 to-gold-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-3xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- 1. INICIO -->
+        <section id="screen-start" class="fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 px-6 py-10 sm:px-10 sm:py-12 text-center text-white">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-gold-400/30 text-gold-400 text-xs font-semibold tracking-wider uppercase mb-4">
+                        Evaluación Vocacional Bíblica
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Test de Dones Espirituales</h1>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                        Descubre qué capacidades espirituales ya están activas en tu vida y qué dones puedes anhelar para bendecir tu entorno.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-10 space-y-8">
+                    <div>
+                        <label for="student-name" class="block text-sm font-semibold text-navy-900 mb-2">
+                            Tu nombre <span class="text-slate-400 font-normal">(opcional, aparecerá en tu resultado)</span>
+                        </label>
+                        <input type="text" id="student-name" placeholder="Ej. María Gómez" autocomplete="name"
+                            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent text-base transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm mb-3">1</div>
+                            <h2 class="font-bold text-navy-900 text-base mb-1">Etapa 1: Dones Activos</h2>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>48 afirmaciones rápidas</strong> (escala del 0 al 3) sobre reacciones espontáneas y situaciones cotidianas, divididas en 6 bloques cortos.
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-gold-50/60 border border-gold-200/80">
+                            <div class="w-9 h-9 rounded-xl bg-gold-600 text-white flex items-center justify-center font-bold text-sm mb-3">2</div>
+                            <h2 class="font-bold text-navy-900 text-base mb-1">Etapa 2: Entorno y Anhelo</h2>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>5 preguntas de selección múltiple</strong> sobre tu entorno, habilidades y servicio para identificar qué dones anhelar (1 Corintios 12:31).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-4 rounded-xl bg-navy-50 border border-navy-100 text-sm text-navy-900">
+                        <svg class="w-5 h-5 text-gold-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p><strong>Consejo:</strong> Responde con sinceridad según quién eres <em>hoy</em>, no según lo que crees que "deberías" responder. No hay respuestas buenas ni malas. Toma unos 10 minutos.</p>
+                    </div>
+
+                    <button id="btn-start" type="button"
+                        class="w-full py-4 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="btn-start-text">Comenzar el Test</span>
+                        <svg class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                    <button id="btn-reset-start" type="button" class="hidden w-full text-sm text-slate-500 hover:text-navy-900 underline cursor-pointer">
+                        Empezar de cero (borrar respuestas guardadas)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ETAPA 1 -->
+        <section id="screen-stage1" class="hidden fade-in">
+            <div class="mb-6">
+                <h2 id="stage1-block-title" class="text-xl sm:text-2xl font-bold text-navy-900">Bloque 1 de 6</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Marca del <strong>0</strong> (Nada conmigo) al <strong>3</strong> (Totalmente / Muy natural en mí) según tu experiencia real.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6 text-xs bg-white p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded bg-slate-100 text-slate-700 font-bold flex items-center justify-center">0</span> Nada conmigo</div>
+                <div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded bg-slate-100 text-slate-700 font-bold flex items-center justify-center">1</span> Poco / Rara vez</div>
+                <div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded bg-slate-100 text-slate-700 font-bold flex items-center justify-center">2</span> Frecuentemente</div>
+                <div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded bg-slate-100 text-slate-700 font-bold flex items-center justify-center">3</span> Totalmente</div>
+            </div>
+
+            <div id="stage1-questions-container" class="space-y-4"></div>
+
+            <div class="mt-8 flex items-center justify-between gap-4">
+                <button id="btn-stage1-prev" type="button"
+                    class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base transition cursor-pointer">Anterior</button>
+                <button id="btn-stage1-next" type="button"
+                    class="flex-1 sm:flex-none px-8 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span id="btn-stage1-next-text">Siguiente bloque</span>
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. ETAPA 2 -->
+        <section id="screen-stage2" class="hidden fade-in">
+            <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-6 mb-6">
+                <span class="text-gold-400 text-xs font-bold uppercase tracking-wider">Etapa 2 de 2 · 1 Corintios 12:31</span>
+                <h2 class="text-xl sm:text-2xl font-bold mt-1">Tu Entorno y Anhelo de Servicio</h2>
+                <p class="text-slate-300 text-sm mt-2">
+                    Selecciona <strong>1 o hasta 2 opciones</strong> en cada pregunta. Esto nos ayudará a identificar qué dones serían más eficaces para anhelar en tu situación actual.
+                </p>
+            </div>
+
+            <div id="stage2-questions-container" class="space-y-6"></div>
+
+            <div class="mt-8 flex items-center justify-between gap-4">
+                <button id="btn-stage2-prev" type="button"
+                    class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base transition cursor-pointer">Volver a Etapa 1</button>
+                <button id="btn-stage2-finish" type="button"
+                    class="flex-1 sm:flex-none px-8 py-3.5 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Ver mis resultados</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. RESULTADOS -->
+        <section id="screen-results" class="hidden fade-in space-y-8">
+            <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white rounded-3xl p-6 sm:p-8 shadow-md">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-gold-400/30 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-2">Resultado Personalizado</span>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold">Perfil de Dones Espirituales</h2>
+                <p id="result-date" class="text-slate-300 text-xs sm:text-sm mt-1"></p>
+            </div>
+
+            <!-- Botones para compartir -->
+            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="btn-send-wa" type="button" class="px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                    <span id="btn-send-wa-text">Enviar por WhatsApp</span>
+                </button>
+                <button id="btn-copy" type="button" class="px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer border border-slate-300">
+                    Copiar resultado
+                </button>
+                <button id="btn-print" type="button" class="px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer border border-slate-300">
+                    Guardar / Imprimir PDF
+                </button>
+            </div>
+
+            <!-- A: dones activos -->
+            <div>
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm shrink-0">A</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">Tus 3 posibles dones activos</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Los puntajes más altos obtenidos en la Etapa 1 (sobre 9 puntos).</p>
+                    </div>
+                </div>
+                <div id="results-active-container" class="space-y-4"></div>
+            </div>
+
+            <!-- B: dones para anhelar -->
+            <div>
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-8 h-8 rounded-lg bg-gold-600 text-white flex items-center justify-center font-bold text-sm shrink-0">B</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">2 dones recomendados para anhelar</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Según tu entorno, habilidades y carga de servicio (1 Corintios 12:31).</p>
+                    </div>
+                </div>
+                <div id="results-aspire-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- C: los 16 dones -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm print-break-avoid">
+                <button id="btn-toggle-all" type="button" class="no-print w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-base">Ver puntaje completo de los 16 dones</h3>
+                        <p class="text-xs text-slate-500">Ordenados de mayor a menor según tu Etapa 1</p>
+                    </div>
+                    <svg id="toggle-chevron" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <h3 class="print-only font-bold text-navy-900 text-base px-6 pt-4">Puntaje completo de los 16 dones</h3>
+                <div id="all-gifts-panel" class="hidden px-6 pb-6 pt-2 space-y-3"></div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-navy-50 border border-navy-100 text-sm text-navy-900 leading-relaxed print-break-avoid">
+                <strong>Importante:</strong> este test es una herramienta de orientación, no un diagnóstico definitivo. Los dones se confirman sirviendo, con el tiempo y con la retroalimentación de tu iglesia y tus líderes. "Cada uno según el don que ha recibido, minístrelo a los otros" (1 Pedro 4:10).
+            </div>
+
+            <button id="btn-restart" type="button" class="no-print w-full py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-sm transition cursor-pointer">
+                Hacer el test de nuevo
+            </button>
+        </section>
+    </main>
+
+    <footer class="no-print text-center text-xs text-slate-400 py-6">Test de Dones Espirituales · 1 Corintios 12</footer>
+
+<script>
+// =====================================================================
+// CONFIGURACIÓN
+// Si quieres que los resultados le lleguen directo a una persona por
+// WhatsApp, escribe aquí su número con código de país, solo dígitos.
+// Ej: '51987654321'. Si lo dejas vacío, WhatsApp pedirá elegir el contacto.
+// =====================================================================
+const WHATSAPP_DESTINO = '59168499490';
+
+// =====================================================================
+// LOS 16 DONES
+// =====================================================================
+const GIFTS = {
+    profecia: {
+        name: 'Profecía', ref: '1 Corintios 14:3',
+        desc: 'Capacidad de comunicar con claridad y valentía lo que Dios dice, para edificar, exhortar y consolar a la iglesia.',
+        use: 'Comparte lo que Dios pone en tu corazón con humildad y bajo la autoridad de tus líderes. Pide que se evalúe (1 Co 14:29).',
+        aspire: 'Pide a Dios valentía para hablar verdad con amor; estudia los profetas y busca un mentor maduro.',
+        items: [
+            'Cuando veo algo incorrecto en la iglesia o en mi entorno, siento la necesidad de decirlo con claridad, aunque sea incómodo.',
+            'A menudo siento que Dios me da una palabra concreta para animar o corregir a alguien.',
+            'Me cuesta quedarme callado cuando percibo que algo se está alejando de la verdad bíblica.'
+        ]
+    },
+    ensenanza: {
+        name: 'Enseñanza', ref: 'Romanos 12:7',
+        desc: 'Capacidad de explicar la Palabra de Dios de forma clara, ordenada y aplicable, para que otros la entiendan y la vivan.',
+        use: 'Ofrécete para enseñar en escuela dominical, grupos pequeños o discipulado. Prepara bien y busca retroalimentación.',
+        aspire: 'Empieza enseñando a pocos (un amigo, tus hijos) y estudia la Biblia con método.',
+        items: [
+            'Disfruto investigar un pasaje bíblico a fondo para luego explicarlo de forma ordenada.',
+            'La gente me dice que cuando explico algo, se entiende fácil.',
+            'Me incomoda cuando se enseña algo bíblico sin fundamento o fuera de contexto.'
+        ]
+    },
+    exhortacion: {
+        name: 'Exhortación (ánimo)', ref: 'Romanos 12:8',
+        desc: 'Capacidad de animar, consolar y motivar a otros a dar pasos concretos en su fe.',
+        use: 'Acompaña a personas desanimadas o nuevas en la fe. Un mensaje o una llamada a tiempo puede cambiar una semana.',
+        aspire: 'Proponte animar intencionalmente a una persona cada semana con una palabra y un paso práctico.',
+        items: [
+            'Las personas desanimadas suelen buscarme para hablar y salen más animadas.',
+            'Me sale natural darle a alguien pasos prácticos para que avance en su fe.',
+            'Cuando alguien comete un error, pienso primero en cómo ayudarle a levantarse.'
+        ]
+    },
+    servicio: {
+        name: 'Servicio', ref: 'Romanos 12:7',
+        desc: 'Capacidad de detectar y cubrir necesidades prácticas con alegría, liberando a otros para su ministerio.',
+        use: 'Súmate a logística, limpieza, sonido, cocina o mantenimiento. Tu trabajo sostiene a toda la iglesia.',
+        aspire: 'Ofrécete para una tarea práctica fija durante un mes y observa cómo Dios la usa.',
+        items: [
+            'Prefiero ayudar con tareas prácticas (ordenar, armar, cocinar) que estar al frente.',
+            'Noto rápidamente qué hace falta en una actividad y lo hago sin que me lo pidan.',
+            'Me siento útil y contento cuando libero a otros para que puedan hacer su ministerio.'
+        ]
+    },
+    misericordia: {
+        name: 'Misericordia', ref: 'Romanos 12:8',
+        desc: 'Capacidad de sentir profunda compasión por los que sufren y acompañarlos con paciencia y alegría.',
+        use: 'Visita enfermos, ancianos, presos o familias en duelo. Tu presencia vale más que tus palabras.',
+        aspire: 'Pide a Dios un corazón sensible y empieza visitando a una persona que esté sola.',
+        items: [
+            'Me conmueve profundamente el sufrimiento de los enfermos, de los que están solos o necesitados.',
+            'Visito o acompaño a personas que sufren aunque no sepa qué decirles.',
+            'Tengo paciencia con quienes otros consideran "difíciles" o "perdidos".'
+        ]
+    },
+    dar: {
+        name: 'Generosidad (dar)', ref: 'Romanos 12:8; 2 Corintios 9:7',
+        desc: 'Capacidad de dar recursos con alegría y sencillez, más allá de lo esperado, para avanzar la obra de Dios.',
+        use: 'Apoya proyectos misioneros y necesidades concretas. Administra con sabiduría para poder dar más.',
+        aspire: 'Haz un presupuesto con una línea fija para dar y ora por a quién bendecir cada mes.',
+        items: [
+            'Me da alegría dar dinero o recursos para la obra de Dios, más allá del diezmo.',
+            'Cuando sé de una necesidad concreta, pienso enseguida cómo puedo cubrirla.',
+            'Administro mis gastos con cuidado para poder tener más que dar.'
+        ]
+    },
+    liderazgo: {
+        name: 'Liderazgo', ref: 'Romanos 12:8',
+        desc: 'Capacidad de ver hacia dónde debe ir un grupo y motivar a otros a avanzar juntos hacia esa meta.',
+        use: 'Asume la coordinación de un equipo o ministerio. Lidera sirviendo, como Jesús (Marcos 10:43-45).',
+        aspire: 'Pide liderar algo pequeño (una actividad, un grupo) con acompañamiento de un líder.',
+        items: [
+            'Cuando un grupo está sin rumbo, las personas suelen esperar que yo tome la iniciativa.',
+            'Me resulta natural ver hacia dónde debe ir un grupo y motivar a otros a seguir.',
+            'Puedo tomar decisiones difíciles pensando en el bien de todo el grupo.'
+        ]
+    },
+    administracion: {
+        name: 'Administración', ref: '1 Corintios 12:28',
+        desc: 'Capacidad de organizar personas, tiempos y recursos para que los proyectos se cumplan con orden y eficacia.',
+        use: 'Ayuda a planificar eventos, presupuestos, calendarios y equipos. El orden también es servicio (1 Co 14:40).',
+        aspire: 'Ofrécete a organizar el próximo evento de tu grupo con un plan y responsables claros.',
+        items: [
+            'Disfruto organizar eventos, horarios, listas y presupuestos.',
+            'Veo rápido cómo dividir un proyecto grande en tareas y responsables.',
+            'Me frustra el desorden y me ofrezco para poner las cosas en orden.'
+        ]
+    },
+    evangelismo: {
+        name: 'Evangelismo', ref: 'Efesios 4:11; Hechos 8:26-40',
+        desc: 'Capacidad de compartir el evangelio con claridad y naturalidad, de modo que otros respondan a Cristo.',
+        use: 'Comparte tu testimonio, organiza actividades evangelísticas y acompaña a los nuevos creyentes.',
+        aspire: 'Escribe tu testimonio en 3 minutos y ora por 3 personas concretas para compartirles.',
+        items: [
+            'Me resulta fácil hablar de Jesús con personas que no conozco.',
+            'Busco oportunidades para compartir el evangelio en mi trabajo, estudios o barrio.',
+            'He visto a personas abrir su corazón a Cristo después de conversar conmigo.'
+        ]
+    },
+    pastoreo: {
+        name: 'Pastoreo', ref: 'Efesios 4:11; 1 Pedro 5:2',
+        desc: 'Capacidad de cuidar, guiar y acompañar a largo plazo el crecimiento espiritual de un grupo de personas.',
+        use: 'Lidera o colidera un grupo pequeño o célula; da seguimiento personal a cada miembro.',
+        aspire: 'Adopta a 2 o 3 personas: ora por ellas cada semana y pregúntales cómo están.',
+        items: [
+            'Me preocupo por el crecimiento espiritual de un grupo de personas a largo plazo.',
+            'Me gusta dar seguimiento a otros: saber cómo están, orar por ellos y acompañarlos.',
+            'Siento responsabilidad cuando alguien de mi grupo se aleja de la iglesia.'
+        ]
+    },
+    sabiduria: {
+        name: 'Palabra de sabiduría', ref: '1 Corintios 12:8; Santiago 1:5',
+        desc: 'Capacidad de aplicar la verdad de Dios a situaciones concretas y ver el mejor camino en decisiones difíciles.',
+        use: 'Sirve en consejería, mediación de conflictos o como apoyo a líderes en la toma de decisiones.',
+        aspire: 'Pide sabiduría a Dios (Santiago 1:5) y lee Proverbios a diario: un capítulo por día.',
+        items: [
+            'Las personas me piden consejo cuando tienen que tomar decisiones importantes.',
+            'En una discusión complicada, suelo ver una salida práctica que otros no ven.',
+            'Sé aplicar principios bíblicos a situaciones concretas de la vida diaria.'
+        ]
+    },
+    conocimiento: {
+        name: 'Palabra de conocimiento', ref: '1 Corintios 12:8',
+        desc: 'Capacidad de comprender, retener y relacionar con profundidad la verdad bíblica y doctrinal.',
+        use: 'Apoya a maestros y líderes con estudio, prepara materiales y ayuda a responder preguntas difíciles.',
+        aspire: 'Sigue un plan de lectura bíblica completo y un buen libro de doctrina básica.',
+        items: [
+            'Me apasiona estudiar la Biblia, su contexto histórico y su doctrina.',
+            'Suelo recordar y relacionar versículos y datos bíblicos con facilidad.',
+            'Disfruto pasar horas leyendo o investigando temas de fe.'
+        ]
+    },
+    fe: {
+        name: 'Fe', ref: '1 Corintios 12:9; Hebreos 11',
+        desc: 'Capacidad de confiar en Dios de manera extraordinaria y animar a otros a creer en lo que parece imposible.',
+        use: 'Impulsa proyectos nuevos, sostén en oración momentos de crisis y anima a la iglesia a creer.',
+        aspire: 'Lleva un diario de oraciones respondidas; recordar lo que Dios ya hizo fortalece la fe.',
+        items: [
+            'Confío en que Dios hará algo grande aun cuando otros lo ven imposible.',
+            'Me animo a empezar proyectos para Dios sin tener todos los recursos asegurados.',
+            'Mi confianza en Dios suele animar a otros en momentos de crisis.'
+        ]
+    },
+    discernimiento: {
+        name: 'Discernimiento', ref: '1 Corintios 12:10; 1 Juan 4:1',
+        desc: 'Capacidad de distinguir entre la verdad y el error, y entre motivaciones sinceras y engañosas.',
+        use: 'Ayuda a tus líderes a evaluar enseñanzas y situaciones. Habla con prudencia y en privado.',
+        aspire: 'Conoce bien la Palabra: el discernimiento crece cuanto más conoces la verdad (Hebreos 5:14).',
+        items: [
+            'Percibo con facilidad cuando algo "no está bien" en una enseñanza o en una situación.',
+            'Distingo cuándo una motivación es sincera y cuándo es engañosa.',
+            'Mis impresiones sobre personas o situaciones suelen confirmarse con el tiempo.'
+        ]
+    },
+    hospitalidad: {
+        name: 'Hospitalidad', ref: '1 Pedro 4:9; Romanos 12:13',
+        desc: 'Capacidad de hacer sentir a otros bienvenidos y en casa, abriendo tu hogar y tu vida.',
+        use: 'Sirve en bienvenida, recibe a visitantes nuevos y abre tu casa para comidas o reuniones.',
+        aspire: 'Invita a comer a alguien nuevo de tu iglesia este mes.',
+        items: [
+            'Me gusta abrir mi casa para recibir personas, aun si no las conozco bien.',
+            'Me fijo en quién llega nuevo a la iglesia y busco que se sienta bienvenido.',
+            'Disfruto preparar comida o un ambiente cálido para otros.'
+        ]
+    },
+    intercesion: {
+        name: 'Intercesión', ref: 'Colosenses 4:12; 1 Timoteo 2:1',
+        desc: 'Capacidad de orar con perseverancia y fervor por otras personas y situaciones, viendo respuestas de Dios.',
+        use: 'Únete o forma un equipo de oración; lleva una lista de peticiones y da seguimiento.',
+        aspire: 'Separa 15 minutos diarios para orar por otros con una lista concreta.',
+        items: [
+            'Puedo orar por largo tiempo por otras personas sin cansarme.',
+            'Cuando alguien me pide oración, lo tomo como un compromiso serio y lo recuerdo.',
+            'He visto respuestas claras de Dios a cosas por las que he orado intensamente.'
+        ]
+    }
+};
+const GIFT_KEYS = Object.keys(GIFTS);
+
+// 48 afirmaciones intercaladas: cada bloque de 8 mezcla dones distintos.
+// Bloques 1-2: primera afirmación de cada don; 3-4: segunda; 5-6: tercera.
+const QUESTIONS = [];
+for (let round = 0; round < 3; round++) {
+    const order = round % 2 === 0 ? GIFT_KEYS : [...GIFT_KEYS].reverse();
+    order.forEach(k => QUESTIONS.push({ gift: k, text: GIFTS[k].items[round] }));
+}
+const BLOCK_SIZE = 8;
+const TOTAL_BLOCKS = QUESTIONS.length / BLOCK_SIZE; // 6
+
+// =====================================================================
+// ETAPA 2: entorno y anhelo (cada opción suma a 2 dones)
+// =====================================================================
+const STAGE2 = [
+    {
+        q: '¿Dónde pasas más tiempo durante la semana?',
+        options: [
+            { t: 'En el trabajo o estudios, rodeado de personas no creyentes', g: ['evangelismo', 'sabiduria'] },
+            { t: 'En casa, con mi familia', g: ['hospitalidad', 'pastoreo'] },
+            { t: 'En la iglesia o en algún ministerio', g: ['administracion', 'servicio'] },
+            { t: 'Cuidando a alguien enfermo o acompañando personas en crisis', g: ['misericordia', 'intercesion'] },
+            { t: 'Con niños o jóvenes', g: ['ensenanza', 'exhortacion'] }
+        ]
+    },
+    {
+        q: '¿Qué necesidad ves más en tu entorno?',
+        options: [
+            { t: 'Personas que no conocen a Cristo', g: ['evangelismo', 'fe'] },
+            { t: 'Personas desanimadas o heridas', g: ['exhortacion', 'misericordia'] },
+            { t: 'Falta de orden y organización', g: ['administracion', 'liderazgo'] },
+            { t: 'Poca enseñanza o confusión sobre la Biblia', g: ['ensenanza', 'conocimiento'] },
+            { t: 'Conflictos y decisiones difíciles', g: ['sabiduria', 'discernimiento'] },
+            { t: 'Necesidades materiales', g: ['dar', 'servicio'] }
+        ]
+    },
+    {
+        q: '¿Qué habilidades o recursos ya tienes?',
+        options: [
+            { t: 'Hablar en público o comunicar ideas', g: ['profecia', 'ensenanza'] },
+            { t: 'Organizar y gestionar', g: ['administracion', 'liderazgo'] },
+            { t: 'Escuchar y acompañar', g: ['pastoreo', 'misericordia'] },
+            { t: 'Estabilidad económica o recursos', g: ['dar', 'hospitalidad'] },
+            { t: 'Manos prácticas (oficios, cocina, técnica)', g: ['servicio', 'hospitalidad'] },
+            { t: 'Tiempo a solas y vida de oración', g: ['intercesion', 'fe'] }
+        ]
+    },
+    {
+        q: 'Si pudieras servir sin límites, ¿qué harías?',
+        options: [
+            { t: 'Llevar el evangelio a nuevos lugares', g: ['evangelismo', 'fe'] },
+            { t: 'Formar y discipular a otros', g: ['ensenanza', 'pastoreo'] },
+            { t: 'Cuidar a los que sufren', g: ['misericordia', 'intercesion'] },
+            { t: 'Dirigir un proyecto o ministerio', g: ['liderazgo', 'administracion'] },
+            { t: 'Aconsejar a familias y matrimonios', g: ['sabiduria', 'exhortacion'] },
+            { t: 'Proteger a la iglesia de engaños', g: ['discernimiento', 'profecia'] }
+        ]
+    },
+    {
+        q: '¿Qué carga llevas en el corazón?',
+        options: [
+            { t: 'Que la iglesia crezca en la verdad', g: ['profecia', 'conocimiento'] },
+            { t: 'Que mis seres queridos conozcan a Cristo', g: ['evangelismo', 'intercesion'] },
+            { t: 'Que nadie se sienta solo', g: ['hospitalidad', 'misericordia'] },
+            { t: 'Que la obra no se detenga por falta de recursos', g: ['dar', 'fe'] },
+            { t: 'Que los creyentes maduren', g: ['pastoreo', 'exhortacion'] },
+            { t: 'Que se tomen buenas decisiones', g: ['sabiduria', 'liderazgo'] }
+        ]
+    }
+];
+
+// =====================================================================
+// ESTADO (se guarda en el navegador por si se cierra la página)
+// =====================================================================
+const STORAGE_KEY = 'test-dones-v1';
+let state = { name: '', answers: {}, stage2: {}, block: 0 };
+
+function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = Object.assign(state, JSON.parse(raw));
+    } catch (e) {}
+}
+function clearState() {
+    state = { name: '', answers: {}, stage2: {}, block: 0 };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+}
+
+// =====================================================================
+// UTILIDADES
+// =====================================================================
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let toastTimer;
+function toast(msg, type = 'warn') {
+    const el = $('toast');
+    const styles = {
+        warn: ['bg-gold-50', 'border-gold-400', 'text-gold-700', '⚠️'],
+        ok: ['bg-emerald-50', 'border-emerald-400', 'text-emerald-800', '✅']
+    }[type];
+    el.className = 'no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-3 ' + styles.slice(0, 3).join(' ');
+    $('toast-icon').textContent = styles[3];
+    $('toast-message').textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function showScreen(id) {
+    ['screen-start', 'screen-stage1', 'screen-stage2', 'screen-results'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+    $('app-header').classList.toggle('hidden', id === 'screen-start' || id === 'screen-results');
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+function setHeader(stageText, progressText, pct) {
+    $('header-stage-text').textContent = stageText;
+    $('header-progress-text').textContent = progressText;
+    $('header-progress-bar').style.width = pct + '%';
+}
+
+// =====================================================================
+// ETAPA 1
+// =====================================================================
+function renderStage1() {
+    const b = state.block;
+    $('stage1-block-title').textContent = `Bloque ${b + 1} de ${TOTAL_BLOCKS}`;
+    setHeader('Etapa 1: Dones Activos', `Bloque ${b + 1} de ${TOTAL_BLOCKS}`, Math.round((b / (TOTAL_BLOCKS + 1)) * 100));
+    $('btn-stage1-prev').textContent = b === 0 ? 'Inicio' : 'Anterior';
+    $('btn-stage1-next-text').textContent = b === TOTAL_BLOCKS - 1 ? 'Ir a la Etapa 2' : 'Siguiente bloque';
+
+    const container = $('stage1-questions-container');
+    container.innerHTML = '';
+    for (let i = b * BLOCK_SIZE; i < (b + 1) * BLOCK_SIZE; i++) {
+        const q = QUESTIONS[i];
+        const card = document.createElement('div');
+        card.id = 'q-' + i;
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm transition';
+        card.innerHTML = `
+            <p class="text-sm sm:text-base text-navy-900 font-medium leading-relaxed mb-4">
+                <span class="text-gold-600 font-bold mr-1">${i + 1}.</span> ${esc(q.text)}
+            </p>
+            <div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Pregunta ${i + 1}">
+                ${[0, 1, 2, 3].map(v => `
+                    <button type="button" data-q="${i}" data-v="${v}" role="radio"
+                        class="score-btn py-3 rounded-xl border text-lg font-bold transition cursor-pointer">${v}</button>`).join('')}
+            </div>`;
+        container.appendChild(card);
+    }
+    paintScores();
+}
+
+function paintScores() {
+    document.querySelectorAll('.score-btn').forEach(btn => {
+        const sel = state.answers[btn.dataset.q] === Number(btn.dataset.v);
+        btn.setAttribute('aria-checked', sel);
+        btn.className = 'score-btn py-3 rounded-xl border text-lg font-bold transition cursor-pointer ' +
+            (sel ? 'bg-navy-900 border-navy-900 text-gold-400 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100');
+    });
+}
+
+$('stage1-questions-container').addEventListener('click', e => {
+    const btn = e.target.closest('.score-btn');
+    if (!btn) return;
+    state.answers[btn.dataset.q] = Number(btn.dataset.v);
+    $('q-' + btn.dataset.q).classList.remove('q-missing');
+    saveState();
+    paintScores();
+});
+
+$('btn-stage1-next').addEventListener('click', () => {
+    const b = state.block;
+    const missing = [];
+    for (let i = b * BLOCK_SIZE; i < (b + 1) * BLOCK_SIZE; i++) if (state.answers[i] === undefined) missing.push(i);
+    if (missing.length) {
+        missing.forEach(i => $('q-' + i).classList.add('q-missing'));
+        $('q-' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast(missing.length === 1 ? 'Te falta responder 1 afirmación.' : `Te faltan responder ${missing.length} afirmaciones.`);
+        return;
+    }
+    if (b < TOTAL_BLOCKS - 1) { state.block++; saveState(); renderStage1(); showScreen('screen-stage1'); }
+    else { renderStage2(); showScreen('screen-stage2'); }
+});
+
+$('btn-stage1-prev').addEventListener('click', () => {
+    if (state.block === 0) { showScreen('screen-start'); return; }
+    state.block--; saveState(); renderStage1(); showScreen('screen-stage1');
+});
+
+// =====================================================================
+// ETAPA 2
+// =====================================================================
+function renderStage2() {
+    setHeader('Etapa 2: Entorno y Anhelo', '5 preguntas', Math.round((TOTAL_BLOCKS / (TOTAL_BLOCKS + 1)) * 100));
+    const container = $('stage2-questions-container');
+    container.innerHTML = '';
+    STAGE2.forEach((item, qi) => {
+        const card = document.createElement('div');
+        card.id = 's2-' + qi;
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm transition';
+        card.innerHTML = `
+            <p class="text-base font-bold text-navy-900 mb-1"><span class="text-gold-600 mr-1">${qi + 1}.</span>${esc(item.q)}</p>
+            <p class="text-xs text-slate-500 mb-4">Elige 1 o 2 opciones</p>
+            <div class="space-y-2">
+                ${item.options.map((o, oi) => `
+                    <button type="button" data-qi="${qi}" data-oi="${oi}" role="checkbox"
+                        class="opt-btn w-full text-left px-4 py-3.5 rounded-xl border text-sm transition cursor-pointer flex items-center gap-3">
+                        <span class="opt-box w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-xs"></span>
+                        <span>${esc(o.t)}</span>
+                    </button>`).join('')}
+            </div>`;
+        container.appendChild(card);
+    });
+    paintOptions();
+}
+
+function paintOptions() {
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+        const sel = (state.stage2[btn.dataset.qi] || []).includes(Number(btn.dataset.oi));
+        btn.setAttribute('aria-checked', sel);
+        btn.className = 'opt-btn w-full text-left px-4 py-3.5 rounded-xl border text-sm transition cursor-pointer flex items-center gap-3 ' +
+            (sel ? 'bg-gold-50 border-gold-500 text-navy-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100');
+        const box = btn.querySelector('.opt-box');
+        box.className = 'opt-box w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-xs font-bold ' +
+            (sel ? 'bg-gold-600 border-gold-600 text-white' : 'border-slate-300 bg-white');
+        box.textContent = sel ? '✓' : '';
+    });
+}
+
+$('stage2-questions-container').addEventListener('click', e => {
+    const btn = e.target.closest('.opt-btn');
+    if (!btn) return;
+    const qi = btn.dataset.qi, oi = Number(btn.dataset.oi);
+    const list = state.stage2[qi] || [];
+    if (list.includes(oi)) state.stage2[qi] = list.filter(x => x !== oi);
+    else if (list.length >= 2) { toast('Máximo 2 opciones por pregunta. Quita una para elegir otra.'); return; }
+    else state.stage2[qi] = [...list, oi];
+    $('s2-' + qi).classList.remove('q-missing');
+    saveState();
+    paintOptions();
+});
+
+$('btn-stage2-prev').addEventListener('click', () => {
+    state.block = TOTAL_BLOCKS - 1; saveState(); renderStage1(); showScreen('screen-stage1');
+});
+
+$('btn-stage2-finish').addEventListener('click', () => {
+    const missing = STAGE2.map((_, qi) => qi).filter(qi => !(state.stage2[qi] || []).length);
+    if (missing.length) {
+        missing.forEach(qi => $('s2-' + qi).classList.add('q-missing'));
+        $('s2-' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast(missing.length === 1 ? 'Te falta responder 1 pregunta.' : `Te faltan responder ${missing.length} preguntas.`);
+        return;
+    }
+    state.finished = true;
+    saveState();
+    renderResults();
+    showScreen('screen-results');
+});
+
+// =====================================================================
+// RESULTADOS
+// =====================================================================
+function computeResults() {
+    const active = Object.fromEntries(GIFT_KEYS.map(k => [k, 0]));
+    QUESTIONS.forEach((q, i) => { active[q.gift] += state.answers[i] || 0; });
+
+    const aspireScore = Object.fromEntries(GIFT_KEYS.map(k => [k, 0]));
+    STAGE2.forEach((item, qi) => (state.stage2[qi] || []).forEach(oi => item.options[oi].g.forEach(g => aspireScore[g]++)));
+
+    // Desempate estable: si dos dones empatan, se respeta el orden de la lista.
+    const ranked = [...GIFT_KEYS].sort((a, b) => active[b] - active[a] || GIFT_KEYS.indexOf(a) - GIFT_KEYS.indexOf(b));
+    const top3 = ranked.slice(0, 3);
+
+    // Para anhelar: los más elegidos en la Etapa 2, sin repetir los 3 activos.
+    // Si empatan, se prefiere el que tuvo más puntaje en la Etapa 1 (semilla ya presente).
+    const aspire = GIFT_KEYS.filter(k => !top3.includes(k))
+        .sort((a, b) => aspireScore[b] - aspireScore[a] || active[b] - active[a] || GIFT_KEYS.indexOf(a) - GIFT_KEYS.indexOf(b))
+        .slice(0, 2);
+
+    return { active, ranked, top3, aspire };
+}
+
+function level(score) {
+    if (score >= 7) return ['Muy fuerte', 'bg-emerald-100 text-emerald-800'];
+    if (score >= 5) return ['Presente', 'bg-navy-100 text-navy-800'];
+    if (score >= 3) return ['En desarrollo', 'bg-gold-100 text-gold-700'];
+    return ['Bajo', 'bg-slate-100 text-slate-600'];
+}
+
+function renderResults() {
+    const { active, ranked, top3, aspire } = computeResults();
+    const name = (state.name || '').trim();
+    $('result-title').textContent = name ? `Perfil de Dones de ${name}` : 'Perfil de Dones Espirituales';
+    $('result-date').textContent = new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    $('results-active-container').innerHTML = top3.map((k, idx) => {
+        const g = GIFTS[k], s = active[k], [lv, lvCls] = level(s);
+        return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm print-break-avoid">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <span class="text-xs font-bold text-gold-600 uppercase tracking-wider">#${idx + 1}</span>
+                    <h4 class="text-lg font-bold text-navy-900">${esc(g.name)}</h4>
+                    <p class="text-xs text-slate-500">${esc(g.ref)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-2xl font-extrabold text-navy-900">${s}<span class="text-sm text-slate-400 font-semibold">/9</span></div>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${lvCls}">${lv}</span>
+                </div>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mb-4 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-800 to-gold-500 h-2 rounded-full" style="width:${(s / 9) * 100}%"></div>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">${esc(g.desc)}</p>
+            <p class="text-sm text-navy-900 bg-navy-50 rounded-xl p-3 leading-relaxed"><strong>Cómo usarlo:</strong> ${esc(g.use)}</p>
+        </div>`;
+    }).join('');
+
+    $('results-aspire-container').innerHTML = aspire.map(k => {
+        const g = GIFTS[k];
+        return `
+        <div class="bg-gold-50/60 rounded-2xl border border-gold-200 p-5 print-break-avoid">
+            <h4 class="text-lg font-bold text-navy-900">${esc(g.name)}</h4>
+            <p class="text-xs text-gold-700 font-semibold mb-3">${esc(g.ref)}</p>
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">${esc(g.desc)}</p>
+            <p class="text-sm text-navy-900 leading-relaxed"><strong>Primer paso:</strong> ${esc(g.aspire)}</p>
+        </div>`;
+    }).join('');
+
+    $('all-gifts-panel').innerHTML = ranked.map((k, i) => {
+        const s = active[k];
+        return `
+        <div>
+            <div class="flex items-center justify-between text-sm mb-1">
+                <span class="font-medium text-navy-900"><span class="text-slate-400 mr-1">${i + 1}.</span>${esc(GIFTS[k].name)}</span>
+                <span class="font-bold text-navy-900">${s}/9</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="${top3.includes(k) ? 'bg-gold-500' : 'bg-navy-700'} h-2 rounded-full" style="width:${(s / 9) * 100}%"></div>
+            </div>
+        </div>`;
+    }).join('');
+
+    $('btn-send-wa-text').textContent = WHATSAPP_DESTINO ? 'Enviar resultado por WhatsApp' : 'Compartir por WhatsApp';
+}
+
+function resultText() {
+    const { active, top3, aspire, ranked } = computeResults();
+    const name = (state.name || '').trim();
+    let t = `*Test de Dones Espirituales*\n`;
+    if (name) t += `Nombre: ${name}\n`;
+    t += `Fecha: ${new Date().toLocaleDateString('es')}\n\n`;
+    t += `*Mis 3 dones activos:*\n`;
+    top3.forEach((k, i) => { t += `${i + 1}. ${GIFTS[k].name} (${active[k]}/9)\n`; });
+    t += `\n*Dones para anhelar:*\n`;
+    aspire.forEach(k => { t += `• ${GIFTS[k].name}\n`; });
+    t += `\n*Puntaje completo:*\n`;
+    ranked.forEach(k => { t += `${GIFTS[k].name}: ${active[k]}\n`; });
+    return t;
+}
+
+$('btn-send-wa').addEventListener('click', () => {
+    const url = 'https://wa.me/' + WHATSAPP_DESTINO + '?text=' + encodeURIComponent(resultText());
+    window.open(url, '_blank');
+});
+
+$('btn-copy').addEventListener('click', async () => {
+    const text = resultText();
+    try {
+        await navigator.clipboard.writeText(text);
+        toast('Resultado copiado. Pégalo donde quieras.', 'ok');
+    } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Resultado copiado.', 'ok'); } catch (_) { toast('No se pudo copiar automáticamente.'); }
+        ta.remove();
+    }
+});
+
+$('btn-print').addEventListener('click', () => window.print());
+
+$('btn-toggle-all').addEventListener('click', () => {
+    const hidden = $('all-gifts-panel').classList.toggle('hidden');
+    $('toggle-chevron').style.transform = hidden ? '' : 'rotate(180deg)';
+});
+
+$('btn-restart').addEventListener('click', () => {
+    if (!confirm('¿Seguro que quieres empezar de nuevo? Se borrarán tus respuestas.')) return;
+    clearState();
+    $('student-name').value = '';
+    initStart();
+    showScreen('screen-start');
+});
+
+// =====================================================================
+// INICIO
+// =====================================================================
+function initStart() {
+    const hasProgress = Object.keys(state.answers).length > 0;
+    $('btn-start-text').textContent = state.finished ? 'Ver mis resultados' : (hasProgress ? 'Continuar donde quedé' : 'Comenzar el Test');
+    $('btn-reset-start').classList.toggle('hidden', !hasProgress);
+    $('student-name').value = state.name || '';
+}
+
+$('student-name').addEventListener('input', e => { state.name = e.target.value; saveState(); });
+
+$('btn-start').addEventListener('click', () => {
+    state.name = $('student-name').value;
+    saveState();
+    if (state.finished) { renderResults(); showScreen('screen-results'); return; }
+    const stage1Done = QUESTIONS.every((_, i) => state.answers[i] !== undefined);
+    if (stage1Done) { renderStage2(); showScreen('screen-stage2'); }
+    else { renderStage1(); showScreen('screen-stage1'); }
+});
+
+$('btn-reset-start').addEventListener('click', () => {
+    if (!confirm('¿Borrar tus respuestas guardadas y empezar de cero?')) return;
+    clearState();
+    initStart();
+});
+
+loadState();
+initStart();
+</script>
+</body>
+</html>
