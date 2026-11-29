@@ -254,6 +254,10 @@
 // =====================================================================
 const WHATSAPP_DESTINO = '59168499490';
 
+// Link de la "Aplicación web" de Google Apps Script que guarda cada
+// resultado como una fila en la hoja de Google Sheets. Vacío = no se envía.
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwNGg-Ec4Yo1uW_FhOwyOu3NzSDl2elB1OcvUs0FuAqqPe17SJ4DRNAtn6lkTuTwExX/exec';
+
 // =====================================================================
 // LOS 16 DONES
 // =====================================================================
@@ -523,7 +527,7 @@ function loadState() {
     } catch (e) {}
 }
 function clearState() {
-    state = { name: '', answers: {}, stage2: {}, block: 0 };
+    state = { name: '', answers: {}, stage2: {}, block: 0, finished: false, sent: false };
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
 }
 
@@ -693,6 +697,7 @@ $('btn-stage2-finish').addEventListener('click', () => {
         return;
     }
     state.finished = true;
+    if (!state.sent) { sendToSheet(); state.sent = true; }
     saveState();
     renderResults();
     showScreen('screen-results');
@@ -798,6 +803,31 @@ function resultText() {
     t += `\n*Puntaje completo:*\n`;
     ranked.forEach(k => { t += `${GIFTS[k].name}: ${active[k]}\n`; });
     return t;
+}
+
+// Envía una fila con todo el resultado a la hoja de Google (si está configurada).
+function sendToSheet() {
+    if (!SHEETS_URL) return;
+    const { active, top3, aspire } = computeResults();
+    const headers = ['Fecha', 'Nombre', 'Don activo 1', 'Don activo 2', 'Don activo 3', 'Anhelar 1', 'Anhelar 2'];
+    const row = [
+        new Date().toLocaleString('es'),
+        (state.name || '').trim() || '(sin nombre)',
+        ...top3.map(k => `${GIFTS[k].name} (${active[k]}/9)`),
+        ...aspire.map(k => GIFTS[k].name)
+    ];
+    GIFT_KEYS.forEach(k => { headers.push(GIFTS[k].name); row.push(active[k]); });
+    STAGE2.forEach((item, qi) => {
+        headers.push(`E2-${qi + 1}: ${item.q}`);
+        row.push((state.stage2[qi] || []).map(oi => item.options[oi].t).join(' | '));
+    });
+    QUESTIONS.forEach((q, i) => { headers.push(`P${i + 1}: ${q.text}`); row.push(state.answers[i]); });
+    // text/plain evita el bloqueo CORS del navegador; Apps Script lo lee igual.
+    fetch(SHEETS_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ headers, row })
+    }).catch(() => {});
 }
 
 $('btn-send-wa').addEventListener('click', () => {
