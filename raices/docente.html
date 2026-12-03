@@ -116,6 +116,8 @@
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Google Sheets convierte la fecha; se muestra corta y en español.
+    const fecha = s => { const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleString('es-BO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
     const fmt = n => (n === '' || n === null || n === undefined) ? '—' : (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
 
     let pin = '';
@@ -194,7 +196,7 @@
         <button type="button" data-id="${esc(a.id)}" class="alumno w-full text-left bg-white rounded-xl border border-slate-200 hover:border-navy/50 p-4 flex items-center justify-between gap-3 transition">
           <div class="min-w-0">
             <p class="font-bold text-navy truncate">${esc(a.nombre)}${Number(a.intento) > 1 ? ` <span class="text-xs font-semibold text-rose-600">(intento ${esc(a.intento)})</span>` : ''}</p>
-            <p class="text-xs text-slate-500">${esc(a.fecha)}</p>
+            <p class="text-xs text-slate-500">${esc(fecha(a.fecha))}</p>
           </div>
           ${a.estado === 'Calificado'
             ? `<span class="shrink-0 text-sm font-extrabold text-navy">${fmt(a.final)}<span class="text-xs text-slate-400">/100</span></span>`
