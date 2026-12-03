@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen Raíces — Iglesia "La Casa del Padre"</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122643',
+              light: '#2A4E82',
+            },
+            gold: {
+              DEFAULT: '#C5A059',
+              light: '#E6D5B0',
+              soft: '#FAF6EE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Estilos auxiliares mínimos para impresión y transiciones suaves */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-gold-light selection:text-navy">
+
+  <!-- Barra de progreso fija superior -->
+  <div class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-navy text-gold font-bold text-sm shrink-0">R</span>
+        <div class="truncate">
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold">Iglesia "La Casa del Padre"</p>
+          <p class="text-sm font-bold text-navy truncate">Examen Raíces</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <p class="text-xs text-slate-500">Progreso</p>
+          <p id="progressText" class="text-xs font-bold text-navy">0 / 18 preguntas</p>
+        </div>
+        <div class="w-24 sm:w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-navy to-gold transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <main class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- Notificación / Mensaje personalizado (reemplaza alert) -->
+    <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-white px-5 py-3.5 rounded-xl shadow-xl border border-gold/40 flex items-start gap-3 transition-all">
+      <span id="toastIcon" class="text-gold text-lg leading-none mt-0.5">✦</span>
+      <p id="toastMsg" class="text-sm font-medium leading-snug"></p>
+    </div>
+
+    <!-- Modal de confirmación personalizado (reemplaza confirm) -->
+    <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <h3 id="modalTitle" class="text-lg font-bold text-navy mb-2">¿Enviar el examen?</h3>
+        <p id="modalBody" class="text-sm text-slate-600 mb-6"></p>
+        <div class="flex justify-end gap-3">
+          <button type="button" id="modalCancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Revisar</button>
+          <button type="button" id="modalConfirm" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-navy hover:bg-navy-dark transition">Sí, enviar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA DEL EXAMEN -->
+    <div id="examView">
+      <!-- Encabezado institucional -->
+      <header class="bg-gradient-to-br from-navy to-navy-dark text-white rounded-2xl p-6 sm:p-8 shadow-lg border-b-4 border-gold mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-gold-light mb-1">Iglesia "La Casa del Padre"</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Examen Raíces</h1>
+            <p class="text-sm text-slate-300 mt-1">Evaluación virtual sobre 100 puntos exactos</p>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-white/10 border border-gold/40 rounded-xl px-4 py-2.5 self-start sm:self-center">
+            <span class="text-xs uppercase tracking-wider text-gold-light">Puntaje Total</span>
+            <span class="text-lg font-extrabold text-white">100 pts</span>
+          </div>
+        </div>
+
+        <!-- Datos del estudiante -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white/10 p-4 rounded-xl border border-white/15">
+          <div class="sm:col-span-2">
+            <label for="studentName" class="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-1.5">
+              Nombre completo <span class="text-rose-300">*</span>
+            </label>
+            <input type="text" id="studentName" placeholder="Escribe tu nombre y apellido..." autocomplete="name"
+              class="w-full px-4 py-2.5 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold" />
+          </div>
+          <div>
+            <label for="examDate" class="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-1.5">
+              Fecha
+            </label>
+            <input type="text" id="examDate" readonly
+              class="w-full px-4 py-2.5 rounded-xl bg-white/20 text-white text-sm font-medium border border-white/20 cursor-default focus:outline-none" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Formulario del examen -->
+      <form id="examForm" class="space-y-8" novalidate>
+
+        <!-- ==================== SECCIÓN I ==================== -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gold-soft border-b border-gold/30 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-navy">I. Selección Múltiple</h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-white">10 pts</span>
+          </div>
+          <div class="p-6 space-y-8">
+
+            <!-- Pregunta 1 -->
+            <div class="question-block" data-q="1">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">1.</span> ¿Cuáles son los tres nombres que se utilizan habitualmente para referirse a las Sagradas Escrituras?</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <div class="space-y-2.5">
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="radio" name="q1" value="a" class="w-4 h-4 text-navy accent-navy" />
+                  <span class="text-sm">a) Biblia, Pentateuco y Evangelios.</span>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="radio" name="q1" value="b" class="w-4 h-4 text-navy accent-navy" />
+                  <span class="text-sm">b) Biblia, Escrituras y Palabra de Dios.</span>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="radio" name="q1" value="c" class="w-4 h-4 text-navy accent-navy" />
+                  <span class="text-sm">c) Testamento, Crónicas y Libros Sagrados.</span>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="radio" name="q1" value="d" class="w-4 h-4 text-navy accent-navy" />
+                  <span class="text-sm">d) Revelación, Inspiración e Iluminación.</span>
+                </label>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 2 -->
+            <div class="question-block" data-q="2">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">2.</span> Marque los tres idiomas originales en los que fue escrita la Biblia inicialmente:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">Seleccione exactamente 3 opciones (máximo 3).</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="latin" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Latín</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="hebreo" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Hebreo</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="parsel" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Pársel</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="arameo" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Arameo</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="griego" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Griego</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:border-navy/50 hover:bg-slate-50 cursor-pointer transition">
+                  <input type="checkbox" name="q2" value="cetaceo" class="q2-check w-4 h-4 rounded accent-navy" />
+                  <span class="text-sm font-medium">Cetáceo</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN II ==================== -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gold-soft border-b border-gold/30 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-navy">II. Clasificación y Emparejamiento</h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-white">20 pts</span>
+          </div>
+          <div class="p-6 space-y-8">
+
+            <!-- Pregunta 3 -->
+            <div class="question-block" data-q="3">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">3.</span> Clasifique los siguientes atributos de Dios en <strong>Atributo Propio</strong> o <strong>Atributo Comunicable/Moral</strong>:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">8 pts (1 c/u)</span>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-navy text-white text-xs uppercase">
+                    <tr>
+                      <th class="px-4 py-3">Atributo</th>
+                      <th class="px-4 py-3 text-center">Atributo Propio</th>
+                      <th class="px-4 py-3 text-center">Atributo Comunicable</th>
+                    </tr>
+                  </thead>
+                  <tbody id="q3Body" class="divide-y divide-slate-200">
+                    <!-- Generado por JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 4 -->
+            <div class="question-block" data-q="4">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">4.</span> Relacione los nombres de Dios con su significado correcto:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">12 pts (2 c/u)</span>
+              </div>
+              <div id="q4Container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Generado por JS -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN III ==================== -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gold-soft border-b border-gold/30 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-navy">III. Completar Enunciados</h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-white">15 pts</span>
+          </div>
+          <div class="p-6 space-y-8">
+
+            <!-- Pregunta 5 -->
+            <div class="question-block" data-q="5">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">5.</span> Para llevar adelante la construcción de la Biblia, Dios ha hecho tres cosas:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-bold text-navy w-6">a)</span>
+                  <input type="text" id="q5_1" placeholder="Primera acción..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                  <span class="text-sm text-slate-600 shrink-0">al hombre.</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-bold text-navy w-6">b)</span>
+                  <input type="text" id="q5_2" placeholder="Segunda acción..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                  <span class="text-sm text-slate-600 shrink-0">al hombre.</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-bold text-navy w-6">c)</span>
+                  <input type="text" id="q5_3" placeholder="Tercera acción..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                  <span class="text-sm text-slate-600 shrink-0">al hombre.</span>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 6 -->
+            <div class="question-block" data-q="6">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">6.</span> Complete el origen y significado de la palabra <em>Iglesia</em>:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q6_1" class="block text-xs font-semibold text-slate-600 mb-1.5">Proviene de la palabra griega:</label>
+                  <input type="text" id="q6_1" placeholder="Palabra griega..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+                <div>
+                  <label for="q6_2" class="block text-xs font-semibold text-slate-600 mb-1.5">Que significa:</label>
+                  <input type="text" id="q6_2" placeholder="Significado..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 7 -->
+            <div class="question-block" data-q="7">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">7.</span> Complete la triple dimensión de la Santa Cena:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="q7_pasado" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">Pasado</label>
+                  <input type="text" id="q7_pasado" placeholder="Dimensión pasada..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+                <div>
+                  <label for="q7_presente" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">Presente</label>
+                  <input type="text" id="q7_presente" placeholder="Dimensión presente..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+                <div>
+                  <label for="q7_futuro" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">Futuro</label>
+                  <input type="text" id="q7_futuro" placeholder="Dimensión futura..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN IV ==================== -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gold-soft border-b border-gold/30 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-navy">IV. Desarrollo y Respuesta Breve</h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-white">45 pts</span>
+          </div>
+          <div class="p-6 space-y-8">
+
+            <!-- Pregunta 8 -->
+            <div class="question-block" data-q="8">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">8.</span> Explique brevemente el significado teológico de los siguientes títulos de Jesús:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">6 pts (3 c/u)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q8_uni" class="block text-xs font-bold text-navy mb-1.5">Hijo Unigénito</label>
+                  <textarea id="q8_uni" rows="3" placeholder="Escribe su significado teológico..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+                </div>
+                <div>
+                  <label for="q8_pri" class="block text-xs font-bold text-navy mb-1.5">Hijo Primogénito</label>
+                  <textarea id="q8_pri" rows="3" placeholder="Escribe su significado teológico..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 9 -->
+            <div class="question-block" data-q="9">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q9" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">9.</span> ¿Cuál es el significado de YHWH ("Yahveh")?</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q9" rows="2" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 10 -->
+            <div class="question-block" data-q="10">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q10" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">10.</span> ¿Quién es el Espíritu Santo?</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q10" rows="2" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 11 -->
+            <div class="question-block" data-q="11">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q11" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">11.</span> Explique de manera breve la Trinidad:</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">5 pts</span>
+              </div>
+              <textarea id="q11" rows="3" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 12 -->
+            <div class="question-block" data-q="12">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q12" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">12.</span> ¿Qué entendemos por simbolismo?</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q12" rows="2" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 13 -->
+            <div class="question-block" data-q="13">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">13.</span> Explique el significado de los siguientes términos que describen la naturaleza de la Iglesia:</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">6 pts (2 c/u)</span>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label for="q13_a" class="block text-xs font-bold text-navy mb-1">A) El cuerpo de Cristo:</label>
+                  <input type="text" id="q13_a" placeholder="Escribe tu explicación..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+                <div>
+                  <label for="q13_b" class="block text-xs font-bold text-navy mb-1">B) Cristo como Cabeza:</label>
+                  <input type="text" id="q13_b" placeholder="Escribe tu explicación..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+                <div>
+                  <label for="q13_c" class="block text-xs font-bold text-navy mb-1">C) Propiedad de Cristo:</label>
+                  <input type="text" id="q13_c" placeholder="Escribe tu explicación..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 14 -->
+            <div class="question-block" data-q="14">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q14" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">14.</span> Explique la fidelidad y el ritualismo en el diezmo:</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q14" rows="3" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 15 -->
+            <div class="question-block" data-q="15">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q15" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">15.</span> Solo existen 2 religiones, mencione cuáles son y explique brevemente:</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q15" rows="2" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 16 -->
+            <div class="question-block" data-q="16">
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <p class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">16.</span> ¿Qué tan bueno tengo que ser para ir al cielo? ¿Qué tan malo tengo que ser para ir al infierno?</p>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts (2 c/u)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q16_cielo" class="block text-xs font-bold text-navy mb-1.5">Para ir al cielo:</label>
+                  <textarea id="q16_cielo" rows="2" placeholder="¿Qué tan bueno debo ser?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+                </div>
+                <div>
+                  <label for="q16_infierno" class="block text-xs font-bold text-navy mb-1.5">Para ir al infierno:</label>
+                  <textarea id="q16_infierno" rows="2" placeholder="¿Qué tan malo debo ser?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Pregunta 17 -->
+            <div class="question-block" data-q="17">
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <label for="q17" class="font-semibold text-slate-900"><span class="text-navy font-bold mr-1">17.</span> ¿Por qué Jesús fue bautizado si Él no había pecado y no tenía de qué arrepentirse?</label>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 bg-slate-100 px-2.5 py-1 rounded-lg">4 pts</span>
+              </div>
+              <textarea id="q17" rows="3" placeholder="Escribe tu respuesta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN V ==================== -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gold-soft border-b border-gold/30 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-navy">V. Falso o Verdadero</h2>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy text-white">10 pts (1 c/u)</span>
+          </div>
+          <div class="p-6">
+            <div class="question-block" data-q="18">
+              <p class="font-semibold text-slate-900 mb-4"><span class="text-navy font-bold mr-1">18.</span> Marque <strong>V</strong> (Verdadero) o <strong>F</strong> (Falso) según corresponda a cada afirmación:</p>
+              <div id="q18Container" class="space-y-3">
+                <!-- Generado por JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Botón de envío -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-12">
+          <p class="text-xs text-slate-500 text-center sm:text-left">
+            Revisa tus respuestas antes de finalizar. Tienes un solo intento. Las preguntas de desarrollo (Sección IV) las califica el docente.
+          </p>
+          <button type="submit" id="btnSubmit"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-navy to-navy-light text-white font-bold text-base shadow-lg hover:shadow-xl hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>Enviar examen</span>
+            <span class="text-gold">→</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- VISTA DE RESULTADOS (oculta inicialmente) -->
+    <div id="resultsView" class="hidden space-y-6">
+      <div class="bg-gradient-to-br from-navy to-navy-dark text-white rounded-2xl p-6 sm:p-8 shadow-xl border-b-4 border-gold">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-gold-light mb-1">Examen enviado — Examen Raíces</p>
+            <h2 id="resStudentName" class="text-2xl sm:text-3xl font-extrabold"></h2>
+            <p id="resDate" class="text-sm text-slate-300 mt-1"></p>
+            <div class="mt-4">
+              <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">✓ Recibido</span>
+            </div>
+          </div>
+          <div class="bg-white/10 border border-gold/40 rounded-2xl p-5 text-center min-w-[170px]">
+            <p class="text-xs uppercase tracking-wider text-gold-light font-semibold">Nota parcial</p>
+            <p class="text-4xl sm:text-5xl font-extrabold mt-1">
+              <span id="resScore">0</span><span class="text-lg font-semibold text-slate-300">/55</span>
+            </p>
+            <p class="text-[11px] text-slate-300 mt-1">Secciones I, II, III y V</p>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap gap-3 mt-6 pt-6 border-t border-white/15">
+          <button type="button" id="btnCopyWA"
+            class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow">
+            <span>Copiar resultado para WhatsApp</span>
+          </button>
+          <button type="button" id="btnPrint"
+            class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-gold text-navy-dark hover:bg-gold-light font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-lg font-bold text-navy mb-4 pb-3 border-b border-slate-100">Puntaje por sección</h3>
+        <div id="sectionsContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-gold-soft border border-gold/40 text-sm text-navy leading-relaxed">
+        <strong>¿Y la nota final?</strong> La Sección IV (preguntas de desarrollo, 45 pts) la califica el docente.
+        Tu nota final sobre 100 estará lista cuando termine de revisarla.
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN: link de la "Aplicación web" de Google Apps Script.
+    // Las respuestas correctas viven en ese script, no en esta página.
+    // =========================================================================
+    const SCRIPT_URL = '';
+
+    // =========================================================================
+    // DATOS PARA DIBUJAR LAS PREGUNTAS (sin respuestas)
+    // =========================================================================
+    const Q3_ATTRS = [
+      { id: 'amor', label: 'Amor' },
+      { id: 'omnipresencia', label: 'Omnipresencia' },
+      { id: 'bondad', label: 'Bondad' },
+      { id: 'eternidad', label: 'Eternidad' },
+      { id: 'fidelidad', label: 'Fidelidad' },
+      { id: 'omnisciencia', label: 'Omnisciencia' },
+      { id: 'justicia', label: 'Justicia' },
+      { id: 'inmutable', label: 'Inmutable' },
+    ];
+
+    const Q4_NAMES = [
+      { id: 'shadai', name: 'El Shadai' },
+      { id: 'roeh', name: 'El Roeh' },
+      { id: 'elohim', name: 'Elohim' },
+      { id: 'adonai', name: 'Adonaí' },
+      { id: 'jireh', name: 'Yahwe Jireh' },
+      { id: 'olam', name: 'El Olam' },
+    ];
+
+    const Q4_OPTIONS = ['Dios Eterno', 'Jehová proveerá', 'Dios Todopoderoso', 'Dios que ve', 'Señor', 'Dios en plural'];
+
+    const Q18_VF = [
+      { id: 1, text: 'Todas (plenaria) las palabras en sí (verbal) de la Biblia están inspiradas por Dios.' },
+      { id: 2, text: 'Dios es incomprensible pero conocible.' },
+      { id: 3, text: 'Jesucristo, nombre personal y título dado al Salvador, porque salvará a su pueblo de la tiranía de Roma.' },
+      { id: 4, text: 'Cristo en la tierra fue 50% hombre y 50% Divino.' },
+      { id: 5, text: 'Dios Padre se mostró en el Antiguo Testamento, Dios Hijo en el Nuevo Testamento y Dios Espíritu se muestra ahora.' },
+      { id: 6, text: 'El Espíritu Santo no es Jesús, no es una fuerza ni una cosa, es una persona divina.' },
+      { id: 7, text: 'Creemos en el triteísmo.' },
+      { id: 8, text: 'La Iglesia es la estructura física.' },
+      { id: 9, text: 'El Diezmo tiene origen en el huerto de Edén.' },
+      { id: 10, text: 'El bautismo nos limpia del pecado.' },
+    ];
+
+    const TEXT_IDS = ['q5_1', 'q5_2', 'q5_3', 'q6_1', 'q6_2', 'q7_pasado', 'q7_presente', 'q7_futuro', 'q8_uni', 'q8_pri',
+      'q9', 'q10', 'q11', 'q12', 'q13_a', 'q13_b', 'q13_c', 'q14', 'q15', 'q16_cielo', 'q16_infierno', 'q17'];
+
+    // =========================================================================
+    // GUARDADO LOCAL (borrador y examen ya enviado)
+    // =========================================================================
+    const DRAFT_KEY = 'raices-borrador-v1';
+    const SENT_KEY = 'raices-enviado-v1';
+    function store(key, val) { try { val === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    function load(key) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+    const $ = id => document.getElementById(id);
+    const val = id => $(id).value.trim();
+    const checked = name => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; };
+
+    // =========================================================================
+    // DIBUJAR PREGUNTAS 3, 4 Y 18
+    // =========================================================================
+    function initUI() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-BO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      $('examDate').value = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+      $('q3Body').innerHTML = Q3_ATTRS.map((attr, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+          <td class="px-4 py-3 font-medium text-slate-800">${attr.label}</td>
+          <td class="px-4 py-3 text-center">
+            <label class="inline-flex items-center justify-center p-2 cursor-pointer">
+              <input type="radio" name="q3_${attr.id}" value="propio" class="w-4 h-4 accent-navy" />
+            </label>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <label class="inline-flex items-center justify-center p-2 cursor-pointer">
+              <input type="radio" name="q3_${attr.id}" value="comunicable" class="w-4 h-4 accent-navy" />
+            </label>
+          </td>
+        </tr>`).join('');
+
+      $('q4Container').innerHTML = Q4_NAMES.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col gap-2">
+          <label for="q4_${item.id}" class="text-sm font-bold text-navy">${item.name}</label>
+          <select id="q4_${item.id}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+            <option value="">— Selecciona el significado —</option>
+            ${Q4_OPTIONS.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+          </select>
+        </div>`).join('');
+
+      $('q18Container').innerHTML = Q18_VF.map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+          <p class="text-sm text-slate-800"><span class="font-bold text-navy mr-1.5">${item.id}.</span>${item.text}</p>
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <label class="cursor-pointer">
+              <input type="radio" name="q18_${item.id}" value="V" class="peer sr-only" />
+              <span class="inline-flex items-center justify-center w-11 h-9 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition">V</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q18_${item.id}" value="F" class="peer sr-only" />
+              <span class="inline-flex items-center justify-center w-11 h-9 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition">F</span>
+            </label>
+          </div>
+        </div>`).join('');
+
+      document.querySelectorAll('.q2-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (document.querySelectorAll('.q2-check:checked').length > 3) {
+            cb.checked = false;
+            showToast('Solo puedes seleccionar un máximo de 3 idiomas en la pregunta 2.');
+          }
+        });
+      });
+
+      const onChange = () => { updateProgress(); saveDraft(); };
+      $('examForm').addEventListener('input', onChange);
+      $('examForm').addEventListener('change', onChange);
+      $('studentName').addEventListener('input', saveDraft);
+    }
+
+    // =========================================================================
+    // RESPUESTAS
+    // =========================================================================
+    function collectAnswers() {
+      const q3 = {}, q4 = {}, q18 = {};
+      Q3_ATTRS.forEach(a => { q3[a.id] = checked(`q3_${a.id}`); });
+      Q4_NAMES.forEach(n => { q4[n.id] = $(`q4_${n.id}`).value; });
+      Q18_VF.forEach(v => { q18[v.id] = checked(`q18_${v.id}`); });
+      return {
+        q1: checked('q1'),
+        q2: Array.from(document.querySelectorAll('.q2-check:checked')).map(c => c.value),
+        q3, q4,
+        q5: [val('q5_1'), val('q5_2'), val('q5_3')],
+        q6: [val('q6_1'), val('q6_2')],
+        q7: [val('q7_pasado'), val('q7_presente'), val('q7_futuro')],
+        q8: [val('q8_uni'), val('q8_pri')],
+        q9: val('q9'), q10: val('q10'), q11: val('q11'), q12: val('q12'),
+        q13: [val('q13_a'), val('q13_b'), val('q13_c')],
+        q14: val('q14'), q15: val('q15'),
+        q16: [val('q16_cielo'), val('q16_infierno')],
+        q17: val('q17'),
+        q18
+      };
+    }
+
+    function saveDraft() {
+      const texts = {};
+      TEXT_IDS.forEach(id => { texts[id] = $(id).value; });
+      store(DRAFT_KEY, { name: $('studentName').value, answers: collectAnswers(), texts });
+    }
+
+    function restoreDraft() {
+      const d = load(DRAFT_KEY);
+      if (!d) return;
+      const setRadio = (name, v) => { if (!v) return; const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+      $('studentName').value = d.name || '';
+      const a = d.answers || {};
+      setRadio('q1', a.q1);
+      (a.q2 || []).forEach(v => { const el = document.querySelector(`.q2-check[value="${v}"]`); if (el) el.checked = true; });
+      Object.entries(a.q3 || {}).forEach(([k, v]) => setRadio(`q3_${k}`, v));
+      Object.entries(a.q4 || {}).forEach(([k, v]) => { const el = $(`q4_${k}`); if (el) el.value = v; });
+      Object.entries(a.q18 || {}).forEach(([k, v]) => setRadio(`q18_${k}`, v));
+      Object.entries(d.texts || {}).forEach(([id, v]) => { const el = $(id); if (el) el.value = v; });
+      updateProgress();
+      if (d.name || Object.values(d.texts || {}).some(Boolean)) showToast('Recuperamos las respuestas que habías avanzado.');
+    }
+
+    // =========================================================================
+    // PROGRESO Y UTILIDADES
+    // =========================================================================
+    function countAnswered() {
+      const a = collectAnswers();
+      const any = arr => arr.some(Boolean);
+      return [
+        !!a.q1, a.q2.length > 0, Object.values(a.q3).every(Boolean), Object.values(a.q4).every(Boolean),
+        any(a.q5), any(a.q6), any(a.q7), any(a.q8), !!a.q9, !!a.q10, !!a.q11, !!a.q12, any(a.q13),
+        !!a.q14, !!a.q15, any(a.q16), !!a.q17, Object.values(a.q18).every(Boolean)
+      ].filter(Boolean).length;
+    }
+
+    function updateProgress() {
+      const answered = countAnswered();
+      $('progressText').textContent = `${answered} / 18 preguntas`;
+      $('progressBar').style.width = `${Math.round((answered / 18) * 100)}%`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = $('toastBox');
+      $('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 4500);
+    }
+
+    function openConfirmModal(bodyText, onConfirm) {
+      const modal = $('confirmModal');
+      $('modalBody').textContent = bodyText;
+      modal.classList.remove('hidden');
+      const close = () => modal.classList.add('hidden');
+      $('modalCancel').onclick = close;
+      $('modalConfirm').onclick = () => { close(); onConfirm(); };
+    }
+
+    // =========================================================================
+    // ENVÍO
+    // =========================================================================
+    async function submitExam() {
+      if (!SCRIPT_URL) { showToast('El examen todavía no está conectado a la hoja de notas.'); return; }
+      const btn = $('btnSubmit');
+      const btnText = btn.querySelector('span');
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-wait');
+      btnText.textContent = 'Enviando...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit', name: val('studentName'), answers: collectAnswers() })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error');
+        const sent = { name: val('studentName'), date: $('examDate').value, auto: data.auto, secciones: data.secciones };
+        store(SENT_KEY, sent);
+        store(DRAFT_KEY, null);
+        renderResults(sent);
+      } catch (err) {
+        showToast('No se pudo enviar el examen. Revisa tu conexión a internet e inténtalo de nuevo. Tus respuestas siguen aquí.');
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-wait');
+        btnText.textContent = 'Enviar examen';
+      }
+    }
+
+    // =========================================================================
+    // RESULTADO
+    // =========================================================================
+    let lastResultSummary = '';
+    const fmt = n => Number.isInteger(n) ? String(n) : Number(n).toFixed(1);
+
+    function renderResults(sent) {
+      $('resStudentName').textContent = sent.name;
+      $('resDate').textContent = sent.date;
+      $('resScore').textContent = fmt(sent.auto);
+
+      const s = sent.secciones || {};
+      const rows = [
+        ['I. Selección Múltiple', s.I, 10],
+        ['II. Clasificación y Emparejamiento', s.II, 20],
+        ['III. Completar Enunciados', s.III, 15],
+        ['IV. Desarrollo y Respuesta Breve', null, 45],
+        ['V. Falso o Verdadero', s.V, 10],
+      ];
+      $('sectionsContainer').innerHTML = rows.map(([label, pts, max]) => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+          <p class="font-semibold text-sm text-navy">${label}</p>
+          ${pts === null
+            ? `<span class="text-xs font-bold px-2.5 py-1 rounded-lg border bg-gold-soft text-navy border-gold/40 shrink-0">Pendiente · /${max}</span>`
+            : `<span class="text-xs font-bold px-2.5 py-1 rounded-lg border bg-white text-navy border-slate-200 shrink-0">${fmt(pts)} / ${max} pts</span>`}
+        </div>`).join('');
+
+      lastResultSummary =
+        `*EXAMEN RAÍCES — Iglesia "La Casa del Padre"*\n` +
+        `👤 *Estudiante:* ${sent.name}\n` +
+        `📅 *Fecha:* ${sent.date}\n` +
+        `📝 *Nota parcial:* ${fmt(sent.auto)} / 55 pts (secciones I, II, III y V)\n\n` +
+        `• Sec. I (Selección): ${fmt(s.I)} / 10\n` +
+        `• Sec. II (Clasif./Emp.): ${fmt(s.II)} / 20\n` +
+        `• Sec. III (Completar): ${fmt(s.III)} / 15\n` +
+        `• Sec. IV (Desarrollo): pendiente, la califica el docente (/45)\n` +
+        `• Sec. V (Falso/Verdadero): ${fmt(s.V)} / 10`;
+
+      $('progressText').textContent = 'Examen enviado';
+      $('progressBar').style.width = '100%';
+      $('examView').classList.add('hidden');
+      $('resultsView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyTextToClipboard(text) {
+      const done = () => showToast('¡Resultado copiado! Ya puedes pegarlo en WhatsApp.');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { showToast('No se pudo copiar automáticamente.'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // EVENTOS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initUI();
+
+      const sent = load(SENT_KEY);
+      if (sent) { renderResults(sent); }
+      else restoreDraft();
+
+      $('examForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!val('studentName')) {
+          showToast('Por favor, escribe tu Nombre completo antes de enviar.');
+          $('studentName').focus();
+          $('studentName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const answered = countAnswered();
+        const msg = (answered < 18
+          ? `Has respondido ${answered} de 18 preguntas. `
+          : 'Has completado las 18 preguntas. ') +
+          'Solo tienes un intento: después de enviarlo no podrás cambiar tus respuestas. ¿Enviar el examen?';
+        openConfirmModal(msg, submitExam);
+      });
+
+      $('btnCopyWA').addEventListener('click', () => copyTextToClipboard(lastResultSummary));
+      $('btnPrint').addEventListener('click', () => window.print());
+    });
+  </script>
+</body>
+</html>

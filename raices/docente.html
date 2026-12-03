@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Calificar Examen Raíces</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { DEFAULT: '#1B365D', dark: '#122643', light: '#2A4E82' },
+            gold: { DEFAULT: '#C5A059', light: '#E6D5B0', soft: '#FAF6EE' },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen">
+
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%] bg-navy text-white px-5 py-3.5 rounded-xl shadow-xl border border-gold/40 flex items-start gap-3">
+    <span class="text-gold text-lg leading-none mt-0.5">✦</span>
+    <p id="toastMsg" class="text-sm font-medium leading-snug"></p>
+  </div>
+
+  <header class="bg-gradient-to-br from-navy to-navy-dark text-white border-b-4 border-gold">
+    <div class="max-w-3xl mx-auto px-4 py-5 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold-light">Iglesia "La Casa del Padre"</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold">Calificar Examen Raíces</h1>
+      </div>
+      <button id="btnLogout" type="button" class="hidden text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20">Salir</button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6">
+
+    <!-- PIN -->
+    <section id="viewPin" class="max-w-sm mx-auto mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <h2 class="text-lg font-bold text-navy mb-1">Acceso del docente</h2>
+      <p class="text-sm text-slate-500 mb-5">Escribe tu PIN para ver los exámenes enviados.</p>
+      <form id="pinForm" class="space-y-4">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"
+          class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-center text-2xl tracking-[0.5em] font-bold focus:outline-none focus:ring-2 focus:ring-navy" />
+        <button id="pinBtn" type="submit" class="w-full py-3.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold transition">Entrar</button>
+      </form>
+    </section>
+
+    <!-- LISTA -->
+    <section id="viewList" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-navy">Exámenes enviados</h2>
+          <p id="listSummary" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="btnRefresh" type="button" class="text-sm font-semibold px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50">Actualizar</button>
+      </div>
+      <div class="flex gap-2 text-xs font-semibold">
+        <button data-filter="Pendiente" class="filter-btn px-3 py-1.5 rounded-full border">Pendientes</button>
+        <button data-filter="Calificado" class="filter-btn px-3 py-1.5 rounded-full border">Calificados</button>
+        <button data-filter="" class="filter-btn px-3 py-1.5 rounded-full border">Todos</button>
+      </div>
+      <div id="listContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- DETALLE -->
+    <section id="viewDetail" class="hidden space-y-4 pb-28">
+      <button id="btnBack" type="button" class="text-sm font-semibold text-navy hover:underline">← Volver a la lista</button>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 id="detName" class="text-xl font-extrabold text-navy"></h2>
+        <p id="detMeta" class="text-xs text-slate-500 mt-1"></p>
+        <p class="text-xs text-slate-600 mt-3 leading-relaxed bg-gold-soft border border-gold/30 rounded-xl p-3">
+          Las preguntas <strong>8 a 17</strong> traen un <strong>puntaje sugerido</strong> por palabras clave: revísalo y ajústalo.
+          Las demás ya están calificadas automáticamente, pero también puedes corregirlas.
+        </p>
+      </div>
+      <div id="detQuestions" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Barra para guardar -->
+  <div id="saveBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs text-slate-500">Nota final</p>
+        <p class="text-2xl font-extrabold text-navy"><span id="liveTotal">0</span><span class="text-sm text-slate-400 font-semibold">/100</span></p>
+      </div>
+      <button id="btnSave" type="button" class="px-6 py-3.5 rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-bold shadow transition">Guardar calificación</button>
+    </div>
+  </div>
+
+  <script>
+    // Mismo link de "Aplicación web" que usa el examen.
+    const SCRIPT_URL = '';
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = n => (n === '' || n === null || n === undefined) ? '—' : (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
+
+    let pin = '';
+    try { pin = sessionStorage.getItem('raices-pin') || ''; } catch (e) {}
+    let alumnos = [];
+    let filtro = 'Pendiente';
+    let actual = null;
+
+    let toastTimer;
+    function toast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toastBox').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toastBox').classList.add('hidden'), 3800);
+    }
+
+    async function api(body) {
+      if (!SCRIPT_URL) throw new Error('La página todavía no está conectada a la hoja.');
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ pin }, body))
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    function show(view) {
+      ['viewPin', 'viewList', 'viewDetail'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+      $('saveBar').classList.toggle('hidden', view !== 'viewDetail');
+      $('btnLogout').classList.toggle('hidden', view === 'viewPin');
+      window.scrollTo({ top: 0 });
+    }
+
+    // ---------- PIN ----------
+    $('pinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      pin = $('pinInput').value.trim();
+      $('pinBtn').textContent = 'Entrando...';
+      try {
+        await cargarLista();
+        try { sessionStorage.setItem('raices-pin', pin); } catch (e) {}
+      } catch (err) {
+        toast(err.message === 'PIN incorrecto' ? 'PIN incorrecto.' : 'No se pudo conectar: ' + err.message);
+      }
+      $('pinBtn').textContent = 'Entrar';
+    });
+
+    $('btnLogout').addEventListener('click', () => {
+      pin = '';
+      try { sessionStorage.removeItem('raices-pin'); } catch (e) {}
+      $('pinInput').value = '';
+      show('viewPin');
+    });
+
+    // ---------- LISTA ----------
+    async function cargarLista() {
+      const data = await api({ action: 'list' });
+      alumnos = data.alumnos;
+      pintarLista();
+      show('viewList');
+    }
+
+    function pintarLista() {
+      const pend = alumnos.filter(a => a.estado === 'Pendiente').length;
+      $('listSummary').textContent = `${alumnos.length} enviados · ${pend} por calificar`;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const on = b.dataset.filter === filtro;
+        b.className = 'filter-btn px-3 py-1.5 rounded-full border ' + (on ? 'bg-navy text-white border-navy' : 'bg-white text-slate-600 border-slate-300');
+      });
+      const lista = alumnos.filter(a => !filtro || a.estado === filtro);
+      $('listContainer').innerHTML = lista.length ? lista.map(a => `
+        <button type="button" data-id="${esc(a.id)}" class="alumno w-full text-left bg-white rounded-xl border border-slate-200 hover:border-navy/50 p-4 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <p class="font-bold text-navy truncate">${esc(a.nombre)}${Number(a.intento) > 1 ? ` <span class="text-xs font-semibold text-rose-600">(intento ${esc(a.intento)})</span>` : ''}</p>
+            <p class="text-xs text-slate-500">${esc(a.fecha)}</p>
+          </div>
+          ${a.estado === 'Calificado'
+            ? `<span class="shrink-0 text-sm font-extrabold text-navy">${fmt(a.final)}<span class="text-xs text-slate-400">/100</span></span>`
+            : `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft text-navy border border-gold/40">Por calificar</span>`}
+        </button>`).join('')
+        : `<p class="text-sm text-slate-500 text-center py-10">No hay exámenes en esta lista.</p>`;
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { filtro = b.dataset.filter; pintarLista(); }));
+    $('btnRefresh').addEventListener('click', () => cargarLista().then(() => toast('Lista actualizada.')).catch(err => toast(err.message)));
+    $('listContainer').addEventListener('click', async e => {
+      const b = e.target.closest('.alumno');
+      if (!b) return;
+      try { await abrir(b.dataset.id); } catch (err) { toast(err.message); }
+    });
+
+    // ---------- DETALLE ----------
+    async function abrir(id) {
+      actual = await api({ action: 'get', id });
+      $('detName').textContent = actual.nombre;
+      $('detMeta').textContent = `${actual.fecha} · Intento ${actual.intento} · ${actual.estado}`;
+      $('detQuestions').innerHTML = actual.preguntas.map((q, i) => {
+        const sug = !q.auto && actual.estado !== 'Calificado';
+        return `
+        <div class="bg-white rounded-2xl border ${q.auto ? 'border-slate-200' : 'border-gold/50'} p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <p class="font-bold text-sm text-navy">${q.n}. ${esc(q.titulo)}</p>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${q.auto ? 'bg-slate-100 text-slate-500' : 'bg-gold-soft text-navy border border-gold/40'}">${q.auto ? 'Automática' : 'Revisar'}</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-500 mb-1">Respuesta del alumno</p>
+          <p class="text-sm text-slate-900 bg-slate-50 rounded-xl p-3 mb-3 whitespace-pre-wrap">${esc(q.resp)}</p>
+          <p class="text-xs font-semibold text-emerald-700 mb-1">Respuesta de referencia</p>
+          <p class="text-sm text-slate-700 bg-emerald-50 border border-emerald-100 rounded-xl p-3 mb-4">${esc(q.ref)}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-600 mr-1">Puntos:</span>
+            <button type="button" data-i="${i}" data-v="0" class="quick px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">0</button>
+            <button type="button" data-i="${i}" data-v="${q.max / 2}" class="quick px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">${fmt(q.max / 2)}</button>
+            <button type="button" data-i="${i}" data-v="${q.max}" class="quick px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">${q.max}</button>
+            <input type="number" id="pts_${i}" min="0" max="${q.max}" step="0.5" value="${q.pts}"
+              class="pts w-20 px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-navy" />
+            <span class="text-xs text-slate-500">/ ${q.max}</span>
+            ${sug ? '<span class="text-[11px] text-gold font-semibold">(sugerido)</span>' : ''}
+          </div>
+        </div>`;
+      }).join('');
+      actualizarTotal();
+      show('viewDetail');
+    }
+
+    function leerPuntos() {
+      return actual.preguntas.map((q, i) => Number($(`pts_${i}`).value));
+    }
+
+    function actualizarTotal() {
+      const t = leerPuntos().reduce((s, v) => s + (isNaN(v) ? 0 : v), 0);
+      $('liveTotal').textContent = fmt(Math.round(t * 10) / 10);
+    }
+
+    $('detQuestions').addEventListener('click', e => {
+      const b = e.target.closest('.quick');
+      if (!b) return;
+      $(`pts_${b.dataset.i}`).value = b.dataset.v;
+      actualizarTotal();
+    });
+    $('detQuestions').addEventListener('input', actualizarTotal);
+    $('btnBack').addEventListener('click', () => show('viewList'));
+
+    $('btnSave').addEventListener('click', async () => {
+      const pts = leerPuntos();
+      const mal = actual.preguntas.findIndex((q, i) => isNaN(pts[i]) || pts[i] < 0 || pts[i] > q.max);
+      if (mal >= 0) {
+        toast(`Revisa la pregunta ${actual.preguntas[mal].n}: debe estar entre 0 y ${actual.preguntas[mal].max}.`);
+        $(`pts_${mal}`).focus();
+        return;
+      }
+      $('btnSave').textContent = 'Guardando...';
+      $('btnSave').disabled = true;
+      try {
+        const r = await api({ action: 'grade', id: actual.id, pts });
+        toast(`Guardado: ${actual.nombre} — ${fmt(r.final)}/100`);
+        await cargarLista();
+      } catch (err) {
+        toast('No se pudo guardar: ' + err.message);
+      }
+      $('btnSave').textContent = 'Guardar calificación';
+      $('btnSave').disabled = false;
+    });
+
+    // Si ya había entrado en esta pestaña, no pedir el PIN de nuevo.
+    if (pin) cargarLista().catch(() => show('viewPin'));
+  </script>
+</body>
+</html>
