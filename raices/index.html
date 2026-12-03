@@ -515,15 +515,15 @@
             <h2 id="resStudentName" class="text-2xl sm:text-3xl font-extrabold"></h2>
             <p id="resDate" class="text-sm text-slate-300 mt-1"></p>
             <div class="mt-4">
-              <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">✓ Recibido</span>
+              <span id="resBadge" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></span>
             </div>
           </div>
           <div class="bg-white/10 border border-gold/40 rounded-2xl p-5 text-center min-w-[170px]">
-            <p class="text-xs uppercase tracking-wider text-gold-light font-semibold">Nota parcial</p>
+            <p id="resScoreLabel" class="text-xs uppercase tracking-wider text-gold-light font-semibold">Nota parcial</p>
             <p class="text-4xl sm:text-5xl font-extrabold mt-1">
-              <span id="resScore">0</span><span class="text-lg font-semibold text-slate-300">/55</span>
+              <span id="resScore">0</span><span id="resScoreMax" class="text-lg font-semibold text-slate-300">/55</span>
             </p>
-            <p class="text-[11px] text-slate-300 mt-1">Secciones I, II, III y V</p>
+            <p id="resScoreNote" class="text-[11px] text-slate-300 mt-1">Secciones I, II, III y V</p>
           </div>
         </div>
 
@@ -544,9 +544,12 @@
         <div id="sectionsContainer" class="space-y-3"></div>
       </div>
 
-      <div class="p-5 rounded-2xl bg-gold-soft border border-gold/40 text-sm text-navy leading-relaxed">
-        <strong>¿Y la nota final?</strong> La Sección IV (preguntas de desarrollo, 45 pts) la califica el docente.
-        Tu nota final sobre 100 estará lista cuando termine de revisarla.
+      <div id="pendingBox" class="no-print p-5 rounded-2xl bg-gold-soft border border-gold/40 text-sm text-navy leading-relaxed">
+        <p><strong>¿Y la nota final?</strong> La Sección IV (preguntas de desarrollo, 45 pts) la califica el docente.
+        Vuelve a abrir este link más tarde, <strong>desde este mismo celular</strong>, y aquí aparecerá tu nota final sobre 100.</p>
+        <button type="button" id="btnCheck" class="mt-4 w-full sm:w-auto px-5 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition">
+          Ver si ya me calificaron
+        </button>
       </div>
     </div>
 
@@ -776,7 +779,8 @@
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Error');
-        const sent = { name: val('studentName'), date: $('examDate').value, auto: data.auto, secciones: data.secciones };
+        const sent = { id: data.id, name: val('studentName'), date: $('examDate').value, estado: data.estado,
+          auto: data.auto, docente: data.docente, final: data.final, secciones: data.secciones };
         store(SENT_KEY, sent);
         store(DRAFT_KEY, null);
         renderResults(sent);
@@ -795,16 +799,29 @@
     const fmt = n => Number.isInteger(n) ? String(n) : Number(n).toFixed(1);
 
     function renderResults(sent) {
+      const graded = sent.estado === 'Calificado';
       $('resStudentName').textContent = sent.name;
       $('resDate').textContent = sent.date;
-      $('resScore').textContent = fmt(sent.auto);
+      $('resScore').textContent = fmt(graded ? sent.final : sent.auto);
+      $('resScoreLabel').textContent = graded ? 'Nota final' : 'Nota parcial';
+      $('resScoreMax').textContent = graded ? '/100' : '/55';
+      $('resScoreNote').textContent = graded ? 'Incluye la nota del docente' : 'Secciones I, II, III y V';
+      const badge = $('resBadge');
+      if (graded) {
+        badge.textContent = '✓ Calificado por el docente';
+        badge.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40';
+      } else {
+        badge.textContent = '✓ Recibido · falta la nota del docente';
+        badge.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold/30 text-gold-light border border-gold/50';
+      }
+      $('pendingBox').classList.toggle('hidden', graded);
 
       const s = sent.secciones || {};
       const rows = [
         ['I. Selección Múltiple', s.I, 10],
         ['II. Clasificación y Emparejamiento', s.II, 20],
         ['III. Completar Enunciados', s.III, 15],
-        ['IV. Desarrollo y Respuesta Breve', null, 45],
+        ['IV. Desarrollo y Respuesta Breve', graded ? sent.docente : null, 45],
         ['V. Falso o Verdadero', s.V, 10],
       ];
       $('sectionsContainer').innerHTML = rows.map(([label, pts, max]) => `
@@ -819,11 +836,15 @@
         `*EXAMEN RAÍCES — Iglesia "La Casa del Padre"*\n` +
         `👤 *Estudiante:* ${sent.name}\n` +
         `📅 *Fecha:* ${sent.date}\n` +
-        `📝 *Nota parcial:* ${fmt(sent.auto)} / 55 pts (secciones I, II, III y V)\n\n` +
+        (graded
+          ? `🏆 *Nota final:* ${fmt(sent.final)} / 100 pts\n\n`
+          : `📝 *Nota parcial:* ${fmt(sent.auto)} / 55 pts (secciones I, II, III y V)\n\n`) +
         `• Sec. I (Selección): ${fmt(s.I)} / 10\n` +
         `• Sec. II (Clasif./Emp.): ${fmt(s.II)} / 20\n` +
         `• Sec. III (Completar): ${fmt(s.III)} / 15\n` +
-        `• Sec. IV (Desarrollo): pendiente, la califica el docente (/45)\n` +
+        (graded
+          ? `• Sec. IV (Desarrollo): ${fmt(sent.docente)} / 45\n`
+          : `• Sec. IV (Desarrollo): pendiente, la califica el docente (/45)\n`) +
         `• Sec. V (Falso/Verdadero): ${fmt(s.V)} / 10`;
 
       $('progressText').textContent = 'Examen enviado';
@@ -831,6 +852,32 @@
       $('examView').classList.add('hidden');
       $('resultsView').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Consulta si el docente ya calificó y actualiza la nota en pantalla.
+    async function checkGrade(manual) {
+      const sent = load(SENT_KEY);
+      if (!sent || !sent.id || !SCRIPT_URL) return;
+      const btn = $('btnCheck');
+      if (manual) { btn.disabled = true; btn.textContent = 'Consultando...'; }
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'status', id: sent.id })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        const wasGraded = sent.estado === 'Calificado';
+        Object.assign(sent, { estado: data.estado, auto: data.auto, docente: data.docente, final: data.final, secciones: data.secciones });
+        store(SENT_KEY, sent);
+        renderResults(sent);
+        if (sent.estado === 'Calificado' && (manual || !wasGraded)) showToast(`¡Ya te calificaron! Tu nota final es ${fmt(sent.final)}/100.`);
+        else if (manual) showToast('El docente todavía no califica tu examen. Vuelve a revisar más tarde.');
+      } catch (err) {
+        if (manual) showToast('No se pudo consultar. Revisa tu conexión e inténtalo de nuevo.');
+      }
+      if (manual) { btn.disabled = false; btn.textContent = 'Ver si ya me calificaron'; }
     }
 
     function copyTextToClipboard(text) {
@@ -854,8 +901,9 @@
       initUI();
 
       const sent = load(SENT_KEY);
-      if (sent) { renderResults(sent); }
+      if (sent) { renderResults(sent); checkGrade(false); }
       else restoreDraft();
+      $('btnCheck').addEventListener('click', () => checkGrade(true));
 
       $('examForm').addEventListener('submit', (e) => {
         e.preventDefault();
