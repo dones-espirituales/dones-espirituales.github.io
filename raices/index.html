@@ -550,6 +550,7 @@
         <button type="button" id="btnCheck" class="mt-4 w-full sm:w-auto px-5 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition">
           Ver si ya me calificaron
         </button>
+        <p id="oldVersionNote" class="hidden mt-3 font-semibold">Tu examen se envió con una versión anterior de esta página, así que tu nota final no se puede mostrar aquí. Pídela directamente a tu docente.</p>
       </div>
     </div>
 
@@ -815,6 +816,9 @@
         badge.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold/30 text-gold-light border border-gold/50';
       }
       $('pendingBox').classList.toggle('hidden', graded);
+      // Exámenes enviados con la versión anterior no guardaron su código: no se pueden consultar.
+      $('btnCheck').classList.toggle('hidden', !sent.id);
+      $('oldVersionNote').classList.toggle('hidden', !!sent.id);
 
       const s = sent.secciones || {};
       const rows = [
@@ -869,10 +873,12 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error);
         const wasGraded = sent.estado === 'Calificado';
+        const oldFinal = sent.final;
         Object.assign(sent, { estado: data.estado, auto: data.auto, docente: data.docente, final: data.final, secciones: data.secciones });
         store(SENT_KEY, sent);
         renderResults(sent);
-        if (sent.estado === 'Calificado' && (manual || !wasGraded)) showToast(`¡Ya te calificaron! Tu nota final es ${fmt(sent.final)}/100.`);
+        if (sent.estado === 'Calificado' && wasGraded && oldFinal !== sent.final) showToast(`El docente actualizó tu nota. Tu nota final ahora es ${fmt(sent.final)}/100.`);
+        else if (sent.estado === 'Calificado' && (manual || !wasGraded)) showToast(`¡Ya te calificaron! Tu nota final es ${fmt(sent.final)}/100.`);
         else if (manual) showToast('El docente todavía no califica tu examen. Vuelve a revisar más tarde.');
       } catch (err) {
         if (manual) showToast('No se pudo consultar. Revisa tu conexión e inténtalo de nuevo.');
