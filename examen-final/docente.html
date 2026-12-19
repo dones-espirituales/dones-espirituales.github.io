@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Maestro · Examen Final de Dones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#1e3a5f', dark: '#152a45', light: '#2c5282' },
+            gold: { DEFAULT: '#d97706', light: '#fcd34d', soft: '#fffbeb' },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+
+  <div id="toastBox" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%] bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl">
+    <p id="toastMsg" class="text-sm font-medium leading-snug"></p>
+  </div>
+
+  <header class="bg-gradient-to-br from-navy to-navy-light text-white border-b-4 border-gold">
+    <div class="max-w-2xl mx-auto px-4 py-5 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold-light">Página del maestro</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold">Examen Final: Dones del Espíritu</h1>
+      </div>
+      <button id="btnLogout" type="button" class="hidden text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20">Salir</button>
+    </div>
+  </header>
+
+  <!-- Pestañas: calificar / reflexiones -->
+  <nav id="tabs" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto px-4 flex">
+      <button data-tab="calificar" class="tab flex-1 py-3.5 text-sm font-bold border-b-4">📝 Calificar</button>
+      <button data-tab="reflex" class="tab flex-1 py-3.5 text-sm font-bold border-b-4">💬 Reflexiones (Sección F)</button>
+    </div>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 py-6">
+
+    <!-- PIN -->
+    <section id="viewPin" class="max-w-sm mx-auto mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <h2 class="text-lg font-bold text-navy mb-1">Acceso del maestro</h2>
+      <p class="text-sm text-slate-500 mb-5">Escribe tu PIN para ver los exámenes enviados.</p>
+      <form id="pinForm" class="space-y-4">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"
+          class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-center text-2xl tracking-[0.5em] font-bold focus:outline-none focus:ring-2 focus:ring-navy" />
+        <button id="pinBtn" type="submit" class="w-full py-3.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold transition">Entrar</button>
+      </form>
+    </section>
+
+    <!-- LISTA PARA CALIFICAR -->
+    <section id="viewList" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-navy">Exámenes enviados</h2>
+          <p id="listSummary" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" class="btnRefresh text-sm font-semibold px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50">Actualizar</button>
+      </div>
+      <div class="flex gap-2 text-xs font-semibold">
+        <button data-filter="Pendiente" class="filter-btn px-3 py-1.5 rounded-full border">Por calificar</button>
+        <button data-filter="Calificado" class="filter-btn px-3 py-1.5 rounded-full border">Calificados</button>
+        <button data-filter="" class="filter-btn px-3 py-1.5 rounded-full border">Todos</button>
+      </div>
+      <div id="listContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- UNA PREGUNTA A LA VEZ -->
+    <section id="viewQuestion" class="hidden pb-28">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <button type="button" class="btnBack text-sm font-semibold text-navy hover:underline">← Lista</button>
+        <p id="qStudent" class="text-sm font-bold text-navy truncate"></p>
+      </div>
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+          <span id="qCounter"></span>
+          <span id="qRunning"></span>
+        </div>
+        <div id="qDots" class="flex gap-1"></div>
+      </div>
+      <div id="qCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5"></div>
+    </section>
+
+    <!-- RESUMEN -->
+    <section id="viewSummary" class="hidden pb-28 space-y-4">
+      <div class="bg-gradient-to-br from-navy to-navy-light text-white rounded-2xl p-5 border-b-4 border-gold">
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold-light">Resumen</p>
+        <h2 id="sumName" class="text-xl font-extrabold"></h2>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-white/10 rounded-xl p-2.5"><p class="text-[11px] text-gold-light">Automática</p><p class="text-lg font-extrabold"><span id="sumAuto"></span><span class="text-xs text-slate-300">/80</span></p></div>
+          <div class="bg-white/10 rounded-xl p-2.5"><p class="text-[11px] text-gold-light">Maestro</p><p class="text-lg font-extrabold"><span id="sumDoc"></span><span class="text-xs text-slate-300">/20</span></p></div>
+          <div class="bg-gold/30 border border-gold/50 rounded-xl p-2.5"><p class="text-[11px] text-gold-light">Nota final</p><p class="text-lg font-extrabold"><span id="sumFinal"></span><span class="text-xs text-slate-300">/100</span></p></div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500">Toca una pregunta para cambiar su nota.</p>
+      <div id="sumList" class="space-y-2"></div>
+    </section>
+
+    <!-- LISTA DE REFLEXIONES -->
+    <section id="viewReflexList" class="hidden space-y-4">
+      <div class="rounded-2xl bg-violet-50 border border-violet-200 p-4">
+        <h2 class="text-lg font-bold text-violet-900">Reflexión personal y compromiso</h2>
+        <p class="text-sm text-violet-800/80">Sección F del examen. <strong>No lleva nota</strong>: es para que conozcas a cada alumno, qué don siente que tiene, cuál anhela y dónde quiere servir.</p>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <p id="reflexSummary" class="text-xs text-slate-500"></p>
+        <button type="button" class="btnRefresh text-sm font-semibold px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50">Actualizar</button>
+      </div>
+      <div id="reflexList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- REFLEXIONES DE UN ALUMNO -->
+    <section id="viewReflex" class="hidden pb-10 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" id="btnReflexBack" class="text-sm font-semibold text-violet-800 hover:underline">← Lista</button>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-violet-100 text-violet-800">Sin nota · solo lectura</span>
+      </div>
+      <div class="rounded-2xl bg-gradient-to-br from-violet-700 to-violet-900 text-white p-5">
+        <p class="text-xs font-semibold uppercase tracking-widest text-violet-200">Sección F · Reflexión y compromiso</p>
+        <h2 id="rxName" class="text-xl font-extrabold"></h2>
+        <p id="rxDate" class="text-xs text-violet-200"></p>
+      </div>
+      <div id="rxBody" class="space-y-3"></div>
+      <div class="flex gap-3">
+        <button type="button" id="rxPrev" class="flex-1 py-3 rounded-xl border border-violet-300 bg-white text-violet-800 font-semibold text-sm">← Anterior</button>
+        <button type="button" id="rxNext" class="flex-1 py-3 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-semibold text-sm">Siguiente alumno →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra inferior (calificar) -->
+  <div id="bottomBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button id="btnPrev" type="button" class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm">Anterior</button>
+      <button id="btnNext" type="button" class="flex-1 sm:flex-none px-8 py-3.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm">Siguiente</button>
+    </div>
+  </div>
+
+  <script>
+    // Mismo link de "Aplicación web" que usa el examen.
+    const SCRIPT_URL = '';
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fecha = s => { const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleString('es-BO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+    const fmt = n => (n === '' || n === null || n === undefined) ? '—' : (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
+
+    let pin = '';
+    try { pin = sessionStorage.getItem('examen-dones-pin') || ''; } catch (e) {}
+    let alumnos = [];
+    let filtro = 'Pendiente';
+    let tab = 'calificar';
+    let ex = null;       // examen abierto
+    let notas = [];      // notas[pregunta][parte]
+    let idx = 0;         // pregunta actual
+    let rxIdx = 0;       // alumno abierto en reflexiones
+
+    let toastTimer;
+    function toast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toastBox').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toastBox').classList.add('hidden'), 3800);
+    }
+
+    async function api(body) {
+      if (!SCRIPT_URL) throw new Error('La página todavía no está conectada a la hoja.');
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ pin }, body))
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    const VIEWS = ['viewPin', 'viewList', 'viewQuestion', 'viewSummary', 'viewReflexList', 'viewReflex'];
+    function show(view) {
+      VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== view));
+      $('bottomBar').classList.toggle('hidden', !(view === 'viewQuestion' || view === 'viewSummary'));
+      $('btnLogout').classList.toggle('hidden', view === 'viewPin');
+      $('tabs').classList.toggle('hidden', view === 'viewPin');
+      window.scrollTo({ top: 0 });
+    }
+
+    function pintarTabs() {
+      document.querySelectorAll('.tab').forEach(b => {
+        const on = b.dataset.tab === tab;
+        const color = b.dataset.tab === 'reflex' ? 'text-violet-800 border-violet-600' : 'text-navy border-gold';
+        b.className = 'tab flex-1 py-3.5 text-sm font-bold border-b-4 ' + (on ? color : 'text-slate-400 border-transparent');
+      });
+    }
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+      tab = b.dataset.tab;
+      pintarTabs();
+      if (tab === 'calificar') { pintarLista(); show('viewList'); }
+      else { pintarReflexLista(); show('viewReflexList'); }
+    }));
+
+    // ---------- PIN ----------
+    $('pinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      pin = $('pinInput').value.trim();
+      $('pinBtn').textContent = 'Entrando...';
+      try {
+        await cargarLista();
+        try { sessionStorage.setItem('examen-dones-pin', pin); } catch (e) {}
+      } catch (err) {
+        toast(err.message === 'PIN incorrecto' ? 'PIN incorrecto.' : 'No se pudo conectar: ' + err.message);
+      }
+      $('pinBtn').textContent = 'Entrar';
+    });
+
+    $('btnLogout').addEventListener('click', () => {
+      pin = '';
+      try { sessionStorage.removeItem('examen-dones-pin'); } catch (e) {}
+      $('pinInput').value = '';
+      show('viewPin');
+    });
+
+    // ---------- LISTA ----------
+    async function cargarLista() {
+      const data = await api({ action: 'list' });
+      alumnos = data.alumnos;
+      pintarTabs();
+      if (tab === 'calificar') { pintarLista(); show('viewList'); }
+      else { pintarReflexLista(); show('viewReflexList'); }
+    }
+
+    function pintarLista() {
+      const pend = alumnos.filter(a => a.estado === 'Pendiente').length;
+      $('listSummary').textContent = `${alumnos.length} enviados · ${pend} por calificar`;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const on = b.dataset.filter === filtro;
+        b.className = 'filter-btn px-3 py-1.5 rounded-full border ' + (on ? 'bg-navy text-white border-navy' : 'bg-white text-slate-600 border-slate-300');
+      });
+      const lista = alumnos.filter(a => !filtro || a.estado === filtro);
+      $('listContainer').innerHTML = lista.length ? lista.map(a => `
+        <button type="button" data-id="${esc(a.id)}" class="alumno w-full text-left bg-white rounded-xl border border-slate-200 hover:border-navy/50 p-4 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <p class="font-bold text-navy truncate">${esc(a.nombre)}${Number(a.intento) > 1 ? ` <span class="text-xs font-semibold text-rose-600">(intento ${esc(a.intento)})</span>` : ''}</p>
+            <p class="text-xs text-slate-500">${esc(fecha(a.fecha))}</p>
+          </div>
+          ${a.estado === 'Calificado'
+            ? `<span class="shrink-0 text-sm font-extrabold text-navy">${fmt(a.final)}<span class="text-xs text-slate-400">/100</span></span>`
+            : `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft text-navy border border-gold/40">Calificar →</span>`}
+        </button>`).join('')
+        : `<p class="text-sm text-slate-500 text-center py-10">${filtro === 'Pendiente' ? 'No hay exámenes por calificar.' : 'No hay exámenes en esta lista.'}</p>`;
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { filtro = b.dataset.filter; pintarLista(); }));
+    document.querySelectorAll('.btnRefresh').forEach(b => b.addEventListener('click', () => cargarLista().then(() => toast('Lista actualizada.')).catch(err => toast(err.message))));
+    $('listContainer').addEventListener('click', async e => {
+      const b = e.target.closest('.alumno');
+      if (!b) return;
+      b.classList.add('opacity-60');
+      try { await abrir(b.dataset.id); } catch (err) { toast(err.message); b.classList.remove('opacity-60'); }
+    });
+
+    // ---------- CALIFICAR ----------
+    async function abrir(id) {
+      ex = await api({ action: 'get', id });
+      notas = ex.preguntas.map(q => q.partes.map(p => p.pts));
+      idx = 0;
+      if (ex.estado === 'Calificado') pintarResumen(); else pintarPregunta();
+    }
+
+    const sumaPregunta = qi => notas[qi].reduce((s, v) => s + (v ?? 0), 0);
+    const completa = qi => notas[qi].every(v => v !== null && v !== undefined);
+    const totalDocente = () => Math.round(notas.reduce((s, _, qi) => s + sumaPregunta(qi), 0) * 10) / 10;
+    const etiqueta = q => /^\d+$/.test(q.num) ? `${q.num}.` : `${q.num}:`;
+
+    function pintarPregunta() {
+      const q = ex.preguntas[idx];
+      $('qStudent').textContent = ex.nombre;
+      $('qCounter').textContent = `Pregunta ${idx + 1} de ${ex.preguntas.length}`;
+      $('qRunning').textContent = `Maestro: ${fmt(totalDocente())} / 20`;
+      $('qDots').innerHTML = ex.preguntas.map((_, i) => `
+        <span class="h-1.5 flex-1 rounded-full ${i === idx ? 'bg-gold' : (completa(i) ? 'bg-navy' : 'bg-slate-200')}"></span>`).join('');
+
+      $('qCard').innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <p class="font-bold text-navy leading-snug"><span class="text-gold mr-1">${esc(etiqueta(q))}</span>${esc(q.q)}</p>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">${q.max} pts</span>
+        </div>
+        ${q.contexto ? `<p class="text-sm text-slate-600 bg-slate-50 border-l-4 border-navy rounded-r-xl p-3 mb-4">${esc(q.contexto)}</p>` : ''}
+        ${q.partes.map((p, pi) => `
+          <div class="${pi > 0 ? 'mt-6 pt-5 border-t border-slate-100' : ''}">
+            ${p.label ? `<p class="text-sm font-bold text-navy mb-2">${esc(p.label)} <span class="text-xs font-semibold text-slate-400">(${p.max} pts)</span></p>` : ''}
+            <p class="text-xs font-semibold text-slate-500 mb-1">Respondió:</p>
+            <p class="text-base text-slate-900 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4 whitespace-pre-wrap">${p.resp ? esc(p.resp) : '<span class="text-slate-400 italic">(No respondió)</span>'}</p>
+            <p class="text-xs font-semibold text-slate-600 mb-2">Nota:</p>
+            <div class="flex flex-wrap gap-2">
+              ${Array.from({ length: p.max + 1 }, (_, v) => {
+                const sel = notas[idx][pi] === v;
+                return `<button type="button" data-pi="${pi}" data-v="${v}"
+                  class="nota min-w-[3.25rem] h-12 rounded-xl border-2 text-lg font-extrabold transition
+                  ${sel ? 'bg-navy border-navy text-gold-light' : 'bg-white border-slate-300 text-slate-700 hover:border-navy/60'}">${v}</button>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}`;
+
+      $('btnPrev').classList.toggle('invisible', idx === 0);
+      $('btnNext').textContent = idx === ex.preguntas.length - 1 ? 'Ver resumen' : 'Siguiente';
+      show('viewQuestion');
+    }
+
+    $('qCard').addEventListener('click', e => {
+      const b = e.target.closest('.nota');
+      if (!b) return;
+      notas[idx][Number(b.dataset.pi)] = Number(b.dataset.v);
+      const q = ex.preguntas[idx];
+      // Pregunta de una sola parte: pasa sola a la siguiente.
+      if (q.partes.length === 1 && completa(idx)) {
+        pintarPregunta();
+        setTimeout(siguiente, 250);
+      } else pintarPregunta();
+    });
+
+    function siguiente() {
+      if (!$('viewSummary').classList.contains('hidden')) { guardar(); return; }
+      if (!completa(idx)) { toast('Elige una nota para cada parte de esta pregunta.'); return; }
+      if (idx < ex.preguntas.length - 1) { idx++; pintarPregunta(); }
+      else pintarResumen();
+    }
+
+    $('btnNext').addEventListener('click', siguiente);
+    $('btnPrev').addEventListener('click', () => {
+      if (!$('viewSummary').classList.contains('hidden')) { idx = ex.preguntas.length - 1; pintarPregunta(); return; }
+      if (idx > 0) { idx--; pintarPregunta(); }
+    });
+    document.querySelectorAll('.btnBack').forEach(b => b.addEventListener('click', () => show('viewList')));
+
+    function pintarResumen() {
+      const doc = totalDocente();
+      $('sumName').textContent = ex.nombre;
+      $('sumAuto').textContent = fmt(ex.auto);
+      $('sumDoc').textContent = fmt(doc);
+      $('sumFinal').textContent = fmt(Math.round((ex.auto + doc) * 10) / 10);
+      $('sumList').innerHTML = ex.preguntas.map((q, qi) => `
+        <button type="button" data-qi="${qi}" class="goq w-full text-left bg-white rounded-xl border ${completa(qi) ? 'border-slate-200' : 'border-rose-300'} p-3.5 flex items-center justify-between gap-3 hover:border-navy/50">
+          <span class="text-sm text-slate-800 min-w-0 truncate"><span class="font-bold text-navy mr-1">${esc(etiqueta(q))}</span>${esc(q.q)}</span>
+          <span class="text-sm font-extrabold shrink-0 ${completa(qi) ? 'text-navy' : 'text-rose-600'}">${completa(qi) ? fmt(sumaPregunta(qi)) : '—'}<span class="text-xs text-slate-400">/${q.max}</span></span>
+        </button>`).join('');
+      $('btnPrev').classList.remove('invisible');
+      $('btnNext').textContent = ex.estado === 'Calificado' ? 'Guardar cambios' : 'Guardar calificación';
+      show('viewSummary');
+    }
+
+    $('sumList').addEventListener('click', e => {
+      const b = e.target.closest('.goq');
+      if (!b) return;
+      idx = Number(b.dataset.qi);
+      pintarPregunta();
+    });
+
+    async function guardar() {
+      const falta = ex.preguntas.findIndex((_, qi) => !completa(qi));
+      if (falta >= 0) { toast(`Falta calificar la pregunta ${ex.preguntas[falta].num}.`); idx = falta; pintarPregunta(); return; }
+      const btn = $('btnNext');
+      btn.textContent = 'Guardando...';
+      btn.disabled = true;
+      try {
+        const r = await api({ action: 'grade', id: ex.id, partes: notas });
+        toast(`Guardado: ${ex.nombre} — ${fmt(r.final)}/100`);
+        await cargarLista();
+      } catch (err) {
+        toast('No se pudo guardar: ' + err.message);
+        btn.textContent = 'Guardar calificación';
+      }
+      btn.disabled = false;
+    }
+
+    // ---------- REFLEXIONES (Sección F, sin nota) ----------
+    function pintarReflexLista() {
+      $('reflexSummary').textContent = `${alumnos.length} alumnos enviaron el examen`;
+      $('reflexList').innerHTML = alumnos.length ? alumnos.map((a, i) => `
+        <button type="button" data-i="${i}" class="rx w-full text-left bg-white rounded-xl border border-violet-100 hover:border-violet-400 p-4 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <p class="font-bold text-violet-900 truncate">${esc(a.nombre)}</p>
+            <p class="text-xs text-slate-500">${esc(fecha(a.fecha))}</p>
+          </div>
+          <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-violet-50 text-violet-800 border border-violet-200">Leer →</span>
+        </button>`).join('')
+        : '<p class="text-sm text-slate-500 text-center py-10">Todavía nadie envió el examen.</p>';
+    }
+
+    $('reflexList').addEventListener('click', e => {
+      const b = e.target.closest('.rx');
+      if (b) abrirReflex(Number(b.dataset.i));
+    });
+
+    async function abrirReflex(i) {
+      if (i < 0 || i >= alumnos.length) return;
+      rxIdx = i;
+      const a = alumnos[i];
+      $('rxName').textContent = a.nombre;
+      $('rxDate').textContent = fecha(a.fecha);
+      $('rxBody').innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Cargando...</p>';
+      $('rxPrev').classList.toggle('invisible', i === 0);
+      $('rxNext').classList.toggle('invisible', i === alumnos.length - 1);
+      show('viewReflex');
+      try {
+        const r = await api({ action: 'reflex', id: a.id });
+        if (rxIdx !== i) return;
+        const iconos = ['🔥', '🙏', '🤝'];
+        $('rxBody').innerHTML = r.reflexiones.map((x, n) => `
+          <div class="bg-white rounded-2xl border border-violet-100 shadow-sm p-5">
+            <p class="text-sm font-bold text-violet-900 mb-2">${iconos[n] || ''} ${n + 1}. ${esc(x.q)}</p>
+            <p class="text-base text-slate-900 whitespace-pre-wrap leading-relaxed">${x.resp ? esc(x.resp) : '<span class="text-slate-400 italic">(No respondió)</span>'}</p>
+          </div>`).join('');
+      } catch (err) {
+        $('rxBody').innerHTML = `<p class="text-sm text-rose-600 text-center py-6">${esc(err.message)}</p>`;
+      }
+    }
+
+    $('rxPrev').addEventListener('click', () => abrirReflex(rxIdx - 1));
+    $('rxNext').addEventListener('click', () => abrirReflex(rxIdx + 1));
+    $('btnReflexBack').addEventListener('click', () => show('viewReflexList'));
+
+    // Si ya había entrado en esta pestaña, no pedir el PIN de nuevo.
+    if (pin) cargarLista().catch(() => show('viewPin'));
+  </script>
+</body>
+</html>
